@@ -1,14 +1,22 @@
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
 function MainLayout() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <Sidebar />
+      <Sidebar
+        isOpen={isSidebarOpen}
+        closeSidebar={() => setIsSidebarOpen(false)}
+      />
 
       <div className="flex-1 min-w-0">
-        <Header />
+        <Header
+          openSidebar={() => setIsSidebarOpen(true)}
+        />
 
         <main className="p-6">
           <Outlet />
@@ -18,4 +26,4 @@ function MainLayout() {
   );
 }
 
-export default MainLayout;  
+export default MainLayout;

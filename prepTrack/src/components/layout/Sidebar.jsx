@@ -17,35 +17,53 @@ const navigation = [
   { name: "Settings", path: "/settings", icon: Settings },
 ];
 
-function Sidebar() {
+function Sidebar({ isOpen, closeSidebar }) {
   return (
-    <aside className="w-64 min-h-screen bg-slate-900 text-white p-5">
-      <h1 className="text-2xl font-bold mb-10">PrepTrack</h1>
+    <>
+      {isOpen && (
+        <div
+          onClick={closeSidebar}
+          className="fixed inset-0 bg-black/40 z-40 md:hidden"
+        />
+      )}
 
-      <nav className="space-y-2">
-        {navigation.map((item) => {
-          const Icon = item.icon;
+      <aside
+        className={`
+          fixed md:static inset-y-0 left-0 z-50
+          w-64 min-h-screen bg-slate-900 text-white p-5
+          transform transition-transform duration-300
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          md:translate-x-0
+        `}
+      >
+        <h1 className="text-2xl font-bold mb-10">PrepTrack</h1>
 
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === "/"}
-              className={({ isActive }) =>
-                `flex items-center gap-3 p-3 rounded-lg transition ${
-                  isActive
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800"
-                }`
-              }
-            >
-              <Icon size={20} />
-              {item.name}
-            </NavLink>
-          );
-        })}
-      </nav>
-    </aside>
+        <nav className="space-y-2">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
+                onClick={closeSidebar}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 p-3 rounded-lg ${
+                    isActive
+                      ? "bg-indigo-600 text-white"
+                      : "text-slate-300 hover:bg-slate-800"
+                  }`
+                }
+              >
+                <Icon size={20} />
+                {item.name}
+              </NavLink>
+            );
+          })}
+        </nav>
+      </aside>
+    </>
   );
 }
 
