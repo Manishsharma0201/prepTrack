@@ -1,12 +1,17 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { deleteResource, updateProgress } from "../features/learning/learningSlice";
+import {
+  deleteResource,
+  updateProgress,
+} from "../features/learning/learningSlice";
 import ResourceForm from "../features/learning/ResourceForm";
+import EmptyState from "../components/common/EmptyState";
 
 function LearningTracker() {
   const dispatch = useDispatch();
 
   const resources = useSelector((state) => state.learning.resources);
+  const [progressValues, setProgressValues] = useState({});
 
   const [showForm, setShowForm] = useState(false);
   const [editingResource, setEditingResource] = useState(null);
@@ -65,14 +70,38 @@ function LearningTracker() {
       updateProgress({
         id,
         progress: Number(progress),
+        updatedAt: new Date().toISOString(),
       }),
     );
   };
 
-  const handleClear = ()=>{
+  const handleProgressBlur = (id) => {
+  const value = progressValues[id];
+
+  if (value === undefined) return;
+
+  const progress = Number(value);
+
+  if (
+    value.trim() !== "" &&
+    Number.isInteger(progress) &&
+    progress >= 0 &&
+    progress <= 100
+  ) {
+    handleProgressChange(id, progress);
+  }
+
+  setProgressValues((prev) => {
+    const updated = { ...prev };
+    delete updated[id];
+    return updated;
+  });
+};
+
+  const handleClear = () => {
     setCategoryFilter("All");
     setStatusFilter("All");
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -127,15 +156,25 @@ function LearningTracker() {
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
         </select>
-        <button onClick={handleClear} className="border-2 border-red-500 p-1 ">Clear Filters</button>
+        <button onClick={handleClear} className="border-2 border-red-500 p-1 ">
+          Clear Filters
+        </button>
       </div>
 
       {/* Resource list */}
       {resources.length === 0 ? (
-        <p>No learning resources added yet.</p>
-      ) : filteredResources.length === 0 ? (
-        <p>No matching resources found.</p>
+        <EmptyState
+          title="No resources added yet."
+          description="Add your first learning resource to start tracking."
+        />
+      ) : // <p>No learning resources added yet.</p>
+      filteredResources.length === 0 ? (
+        <EmptyState
+          title="No resources matched."
+          description="No resources found matching with filters."
+        />
       ) : (
+        // <p>No matching resources found.</p>
         <div className="grid gap-4">
           {filteredResources.map((resource) => (
             <div key={resource.id} className="border rounded-lg p-4 space-y-3">
@@ -160,10 +199,14 @@ function LearningTracker() {
                   type="number"
                   min="0"
                   max="100"
-                  value={resource.progress}
+                  value={progressValues[resource.id] ?? resource.progress}
                   onChange={(e) =>
-                    handleProgressChange(resource.id, e.target.value)
+                    setProgressValues((prev) => ({
+                      ...prev,
+                      [resource.id]: e.target.value,
+                    }))
                   }
+                  onBlur={() => handleProgressBlur(resource.id)}
                   className="border p-1 rounded w-20"
                 />
               </div>

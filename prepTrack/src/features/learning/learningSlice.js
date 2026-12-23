@@ -39,8 +39,8 @@ const learningSlice = createSlice({
         (resource) => resource.id === action.payload.id,
       );
       if (res){
-        res.progress = Math.min(100, Math.max(0, action.payload.progress));
-        res.updatedAt = new Date().toISOString();
+        res.progress = action.payload.progress;
+        res.updatedAt = action.payload.updatedAt;
       }
     }
   },

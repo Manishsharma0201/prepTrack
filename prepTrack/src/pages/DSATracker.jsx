@@ -1,11 +1,8 @@
-
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import {
-  deleteQuestion,
-  updateQuestionStatus,
-} from "../features/dsa/dsaSlice";
+import { deleteQuestion, updateQuestionStatus } from "../features/dsa/dsaSlice";
 import QuestionForm from "../features/dsa/QuestionForm";
+import EmptyState from "../components/common/EmptyState";
 
 function DSATracker() {
   const dispatch = useDispatch();
@@ -32,18 +29,12 @@ function DSATracker() {
       topicFilter === "All" || question.topic === topicFilter;
 
     const matchesDifficulty =
-      difficultyFilter === "All" ||
-      question.difficulty === difficultyFilter;
+      difficultyFilter === "All" || question.difficulty === difficultyFilter;
 
     const matchesStatus =
       statusFilter === "All" || question.status === statusFilter;
 
-    return (
-      matchesSearch &&
-      matchesTopic &&
-      matchesDifficulty &&
-      matchesStatus
-    );
+    return matchesSearch && matchesTopic && matchesDifficulty && matchesStatus;
   });
 
   const handleAdd = () => {
@@ -68,14 +59,25 @@ function DSATracker() {
   };
 
   const handleStatusChange = (id, status) => {
-    dispatch(updateQuestionStatus({ id, status }));
-  };
+  const question = questions.find((q) => q.id === id);
 
-  const handleClear = ()=>{
+  dispatch(
+    updateQuestionStatus({
+      id,
+      status,
+      completedAt:
+        status === "Solved"
+          ? question.completedAt || new Date().toISOString()
+          : null,
+    })
+  );
+};
+
+  const handleClear = () => {
     setDifficultyFilter("All");
     setStatusFilter("All");
     setTopicFilter("All");
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -143,21 +145,28 @@ function DSATracker() {
           <option value="Solved">Solved</option>
         </select>
 
-        <button onClick={handleClear} className="border-2 border-red-500 p-1 ">Clear Filters</button>
+        <button onClick={handleClear} className="border-2 border-red-500 p-1 ">
+          Clear Filters
+        </button>
       </div>
 
       {/* Question list */}
       {questions.length === 0 ? (
-        <p>No questions added yet.</p>
-      ) : filteredQuestions.length === 0 ? (
-        <p>No matching questions found.</p>
+        <EmptyState
+          title="No questions added yet"
+          description="Add your first DSA question to start tracking."
+        />
+      ) : // <p>No questions added yet.</p>
+      filteredQuestions.length === 0 ? (
+        <EmptyState
+          title="No questions matched"
+          description="No questions found matching with filters."
+        />
       ) : (
+        // <p>No matching questions found.</p>
         <div className="space-y-4">
           {filteredQuestions.map((question) => (
-            <div
-              key={question.id}
-              className="border rounded-lg p-4 space-y-2"
-            >
+            <div key={question.id} className="border rounded-lg p-4 space-y-2">
               <h2 className="font-semibold">{question.title}</h2>
 
               <p>Platform: {question.platform}</p>

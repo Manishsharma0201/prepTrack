@@ -23,7 +23,7 @@ function ResourceForm({ resource = null, onClose }) {
 
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "progress" ? Number(value) : value,
+      [name]: name === "progress" ? Number(value)  : value,
     }));
   };
 
@@ -94,6 +94,7 @@ function ResourceForm({ resource = null, onClose }) {
           type="number"
           min="0"
           max="100"
+          step="1"
           value={formData.progress}
           onChange={handleChange}
           required

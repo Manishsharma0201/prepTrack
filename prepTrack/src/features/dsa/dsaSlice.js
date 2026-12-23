@@ -39,7 +39,10 @@ const dsaSlice = createSlice({
       const ques = state.questions.find(
         (question) => question.id === action.payload.id,
       );
-      if (ques) ques.status = action.payload.status;
+      if (ques){
+        ques.status = action.payload.status;
+        ques.completedAt = action.payload.completedAt;
+      } 
     },
   },
 });
