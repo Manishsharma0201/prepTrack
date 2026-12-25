@@ -24,12 +24,23 @@ function Dashboard() {
 
   const goals = useSelector((state) => selectGoalStats(state, today));
 
+  const user = useSelector((state) => state.profile.user);
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <h1 className="text-2xl font-bold">
+          {user.name
+            ? `Welcome back, ${user.name.split(" ")[0]}!`
+            : "Dashboard"}
+        </h1>
 
-        <p className="text-gray-500">Overview of your placement preparation</p>
+        <p className="text-gray-500">
+          {user.targetRole
+            ? `Preparing for your ${user.targetRole} career`
+            : "Overview of your placement preparation"}
+        </p>
+
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
