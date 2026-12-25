@@ -6,7 +6,9 @@ import applicationsReducer from "../features/applications/applicationsSlice";
 import goalsReducer from "../features/goals/goalsSlice";
 import profileReducer from "../features/profile/profileSlice";
 
-export const store = configureStore({
+import { loadState, saveState } from "../services/storageService";
+
+const store = configureStore({
   reducer: {
     dsa: dsaReducer,
     learning: learningReducer,
@@ -14,4 +16,12 @@ export const store = configureStore({
     goals: goalsReducer,
     profile: profileReducer,
   },
+
+  preloadedState: loadState(),
 });
+
+store.subscribe(() => {
+  saveState(store.getState());
+});
+
+export default store;
