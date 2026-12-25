@@ -44,7 +44,7 @@ function Sidebar({ isOpen, onClose }) {
       >
         {/* Branding */}
         <div className="h-20 px-5 flex items-center gap-3">
-          <div className="bg-primary text-white p-2.5 rounded-xl">
+          <div className="bg-primary text-white dark:text-slate-950 p-2.5 rounded-xl">
             <Target size={24} />
           </div>
 

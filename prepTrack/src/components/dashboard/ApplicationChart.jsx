@@ -21,12 +21,9 @@ const colors = {
 };
 
 function ApplicationChart() {
-  const { statusDistribution, total } =
-    useSelector(selectApplicationStats);
+  const { statusDistribution, total } = useSelector(selectApplicationStats);
 
-  const data = statusDistribution.filter(
-    (item) => item.value > 0
-  );
+  const data = statusDistribution.filter((item) => item.value > 0);
 
   return (
     <ChartCard
@@ -46,23 +43,25 @@ function ApplicationChart() {
             stroke="none"
           >
             {data.map((item) => (
-              <Cell
-                key={item.name}
-                fill={colors[item.name] ?? "#94a3b8"}
-              />
+              <Cell key={item.name} fill={colors[item.name] ?? "#94a3b8"} />
             ))}
           </Pie>
 
           <Tooltip
+            labelStyle={{ color: "var(--app-heading)" }}
+            itemStyle={{ color: "var(--app-heading)" }}
             contentStyle={{
-              backgroundColor: "var(--color-surface)",
-              border: "1px solid var(--color-line)",
+              backgroundColor: "var(--app-surface)",
+              border: "1px solid var(--app-line)",
               borderRadius: "10px",
               fontSize: "12px",
             }}
           />
 
           <Legend
+            formatter={(value) => (
+              <span style={{ color: "var(--app-muted)" }}>{value}</span>
+            )}
             iconType="circle"
             wrapperStyle={{ fontSize: 12 }}
           />

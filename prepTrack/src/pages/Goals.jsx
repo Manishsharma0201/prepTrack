@@ -268,7 +268,7 @@ function Goals() {
                   <div
                     className={`rounded-xl p-3 shrink-0 ${
                       goal.completed
-                        ? "bg-emerald-100 text-emerald-700"
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
                         : "bg-primary-light text-primary"
                     }`}
                   >

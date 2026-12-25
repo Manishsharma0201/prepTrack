@@ -1,16 +1,16 @@
 
 const variants = {
   primary:
-    "bg-primary text-white hover:bg-primary-hover",
+    "bg-primary text-white dark:text-slate-950 hover:bg-primary-hover",
 
   secondary:
     "bg-surface border border-line text-heading hover:bg-app-bg",
 
   danger:
-    "bg-danger text-white hover:bg-red-700",
+    "bg-danger text-white dark:text-slate-950 hover:bg-red-700 dark:hover:bg-red-400",
 
   outlineDanger:
-    "border border-danger text-danger hover:bg-red-50",
+    "border border-danger text-danger hover:bg-red-50 dark:hover:bg-red-950",
 
   ghost:
     "text-muted hover:bg-app-bg hover:text-heading",

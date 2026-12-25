@@ -1,4 +1,3 @@
-
 const initialState = {
   user: {
     name: "",
@@ -6,7 +5,9 @@ const initialState = {
     college: "",
     targetRole: "",
   },
-  settings: {},
+  settings: {
+    theme: "system",
+  },
 };
 
 import { createSlice } from "@reduxjs/toolkit";
@@ -25,9 +26,6 @@ const profileSlice = createSlice({
   },
 });
 
-export const {
-  updateProfile,
-  updateSettings,
-} = profileSlice.actions;
+export const { updateProfile, updateSettings } = profileSlice.actions;
 
 export default profileSlice.reducer;

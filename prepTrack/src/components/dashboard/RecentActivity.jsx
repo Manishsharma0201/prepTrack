@@ -17,15 +17,15 @@ const activityTypes = {
   },
   learning: {
     icon: BookOpen,
-    style: "bg-sky-100 text-sky-700",
+    style: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
   },
   application: {
     icon: BriefcaseBusiness,
-    style: "bg-amber-100 text-amber-700",
+    style: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
   },
   goal: {
     icon: Target,
-    style: "bg-emerald-100 text-emerald-700",
+    style: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   },
 };
 

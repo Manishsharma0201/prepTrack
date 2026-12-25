@@ -27,14 +27,14 @@ function DSAChart() {
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
-            stroke="var(--color-line)"
+            stroke="var(--app-muted)"
           />
 
           <XAxis
             dataKey="difficulty"
             axisLine={false}
             tickLine={false}
-            tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+            tick={{ fontSize: 12, fill: "var(--app-muted)" }}
           />
 
           <YAxis
@@ -42,21 +42,28 @@ function DSAChart() {
             axisLine={false}
             tickLine={false}
             width={35}
-            tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+            tick={{ fontSize: 12, fill: "var(--app-muted)" }}
           />
 
           <Tooltip
-            cursor={{ fill: "var(--color-app-bg)" }}
+            labelStyle={{ color: "var(--app-heading)" }}
+            itemStyle={{ color: "var(--app-heading)" }}
+            cursor={{ fill: "var(--app-background)" }}
             contentStyle={{
-              backgroundColor: "var(--color-surface)",
-              border: "1px solid var(--color-line)",
+              backgroundColor: "var(--app-surface)",
+              border: "1px solid var(--app-line)",
               borderRadius: "10px",
               fontSize: "12px",
-              color: "var(--color-heading)",
+              color: "var(--app-heading)",
             }}
           />
 
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend
+            formatter={(value) => (
+              <span style={{ color: "var(--app-muted)" }}>{value}</span>
+            )}
+            wrapperStyle={{ fontSize: 12 }}
+          />
 
           <Bar
             dataKey="total"
@@ -69,7 +76,7 @@ function DSAChart() {
           <Bar
             dataKey="solved"
             name="Solved"
-            fill="var(--color-primary)"
+            fill="var(--app-primary)"
             radius={[5, 5, 0, 0]}
             maxBarSize={32}
           />

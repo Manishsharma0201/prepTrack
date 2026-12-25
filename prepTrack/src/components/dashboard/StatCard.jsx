@@ -1,8 +1,8 @@
 const variants = {
   indigo: "bg-primary-light text-primary",
-  blue: "bg-sky-100 text-sky-700",
-  amber: "bg-amber-100 text-amber-700",
-  green: "bg-emerald-100 text-emerald-700",
+  blue: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
+  amber: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  green: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
 };
 
 function StatCard({

@@ -1,34 +1,52 @@
 
-const statusStyles = {
-  "Not Started": "bg-slate-100 text-slate-600",
-  "In Progress": "bg-blue-50 text-blue-700",
-  Solved: "bg-green-50 text-green-700",
-  Completed: "bg-green-50 text-green-700",
-  Pending: "bg-amber-50 text-amber-700",
-  Overdue: "bg-red-50 text-red-700",
+const neutral =
+  "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
 
-  Applied: "bg-blue-50 text-blue-700",
-  Assessment: "bg-violet-50 text-violet-700",
-  Interview: "bg-amber-50 text-amber-700",
-  Selected: "bg-green-50 text-green-700",
-  Rejected: "bg-red-50 text-red-700",
-  Withdrawn: "bg-slate-100 text-slate-600",
+const blue =
+  "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300";
 
-  Easy: "bg-green-50 text-green-700",
-  Medium: "bg-amber-50 text-amber-700",
-  Hard: "bg-red-50 text-red-700",
+const green =
+  "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300";
 
-  Low: "bg-slate-100 text-slate-600",
-  High: "bg-red-50 text-red-700",
+const amber =
+  "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300";
+
+const red =
+  "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300";
+
+const violet =
+  "bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300";
+
+const styles = {
+  "Not Started": neutral,
+  "In Progress": blue,
+  Solved: green,
+  Completed: green,
+  Pending: amber,
+  Overdue: red,
+
+  Applied: blue,
+  Assessment: violet,
+  Interview: amber,
+  Selected: green,
+  Rejected: red,
+  Withdrawn: neutral,
+
+  Easy: green,
+  Medium: amber,
+  Hard: red,
+
+  Low: neutral,
+  High: red,
 };
 
 function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5
-        px-2.5 py-1 rounded-full text-xs font-medium
-        ${statusStyles[status] ?? "bg-slate-100 text-slate-600"}
-      `}
+      className={`inline-flex items-center gap-1.5 rounded-full
+        px-2.5 py-1 text-xs font-medium ${
+          styles[status] ?? neutral
+        }`}
     >
       <span className="size-1.5 rounded-full bg-current" />
       {status}

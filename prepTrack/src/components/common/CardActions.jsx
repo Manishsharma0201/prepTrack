@@ -21,7 +21,7 @@ function CardActions({ onEdit, onDelete }) {
         aria-label="Delete record"
         title="Delete"
         className="p-2 rounded-lg text-muted
-          hover:bg-red-50 hover:text-danger
+          hover:bg-red-50 dark:hover:bg-red-950 hover:text-danger
           transition-colors"
       >
         <Trash2 size={17} />

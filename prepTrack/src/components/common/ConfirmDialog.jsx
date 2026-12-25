@@ -42,7 +42,7 @@ function ConfirmDialog({
         p-0 shadow-xl backdrop:bg-black/50"
     >
       <div className="p-6 space-y-5">
-        <div className="size-12 rounded-full bg-red-100 text-danger flex items-center justify-center">
+        <div className="size-12 rounded-full bg-red-100 text-danger dark:bg-red-950 flex items-center justify-center">
           <AlertTriangle size={24} />
         </div>
 

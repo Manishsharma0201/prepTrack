@@ -9,11 +9,19 @@ import LearningTracker from "./pages/LearningTracker";
 import Applications from "./pages/Applications";
 import Goals from "./pages/Goals";
 import Settings from "./pages/Settings";
+import useTheme from "./hooks/useTheme";
 
 function App() {
+  const resolvedTheme = useTheme();
   return (
     <BrowserRouter>
-      <Toaster position="bottom-right" richColors closeButton duration={3000} />
+      <Toaster
+        theme={resolvedTheme}
+        position="bottom-right"
+        richColors
+        closeButton
+        duration={3000}
+      />
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />
