@@ -69,6 +69,7 @@ function DSATracker() {
         status === "Solved"
           ? question.completedAt || new Date().toISOString()
           : null,
+      updatedAt: new Date().toISOString(),
     })
   );
 };

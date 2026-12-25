@@ -42,6 +42,7 @@ const dsaSlice = createSlice({
       if (ques){
         ques.status = action.payload.status;
         ques.completedAt = action.payload.completedAt;
+        ques.updatedAt = action.payload.updatedAt;
       } 
     },
   },

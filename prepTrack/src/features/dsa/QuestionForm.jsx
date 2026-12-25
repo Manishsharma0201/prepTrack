@@ -43,6 +43,7 @@ function QuestionForm({ question = null, onClose }) {
           ...formData,
           completedAt:
             formData.status === "Solved" ? question.completedAt || now : null,
+            updatedAt: new Date().toISOString(),
         }),
       );
     } else {
@@ -52,6 +53,7 @@ function QuestionForm({ question = null, onClose }) {
           ...formData,
           createdAt: now,
           completedAt: formData.status === "Solved" ? now : null,
+          updatedAt: new Date().toISOString(),
         }),
       );
     }
