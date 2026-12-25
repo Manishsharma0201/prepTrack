@@ -2,67 +2,81 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
+  Plus,
+  Target,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  CalendarDays,
+  SearchX,
+  Undo2,
+  Check,
+} from "lucide-react";
+
+import {
   deleteGoal,
   toggleGoal,
 } from "../features/goals/goalsSlice";
-import GoalForm from "../features/goals/GoalForm";
-import EmptyState from "../components/common/EmptyState";
+
 import {
+  selectGoals,
+  selectGoalStats,
+} from "../features/goals/goalSelectors";
+
+import {
+  getTodayDate,
   formatDate,
-  isOverdue,
   getDaysRemaining,
 } from "../utils/dateUtils";
 
+import GoalForm from "../features/goals/GoalForm";
+import PageTitle from "../components/common/PageTitle";
+import Button from "../components/common/Button";
+import EmptyState from "../components/common/EmptyState";
+import StatusBadge from "../components/common/StatusBadge";
+import FilterBar from "../components/common/FilterBar";
+import FilterSelect from "../components/common/FilterSelect";
+import CardActions from "../components/common/CardActions";
+import StatCard from "../components/dashboard/StatCard";
+
+const priorities = ["Low", "Medium", "High"];
+const statuses = ["Pending", "Completed", "Overdue"];
+
+const getGoalStatus = (goal, today) => {
+  if (goal.completed) return "Completed";
+  if (goal.targetDate < today) return "Overdue";
+  return "Pending";
+};
+
 function Goals() {
   const dispatch = useDispatch();
-  const goals = useSelector((state) => state.goals.goals);
+  const today = getTodayDate();
+
+  const goals = useSelector(selectGoals);
+
+  const stats = useSelector((state) =>
+    selectGoalStats(state, today)
+  );
 
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sortOrder, setSortOrder] = useState("nearest");
 
-  const getStatus = (goal) => {
-    if (goal.completed) return "Completed";
-
-    if (isOverdue(goal.targetDate, goal.completed)) {
-      return "Overdue";
-    }
-
-    return "Pending";
-  };
-
-  const getDeadlineLabel = (goal) => {
-    if (goal.completed) return "Completed";
-
-    const days = getDaysRemaining(goal.targetDate);
-
-    if (days < 0) {
-      return `${Math.abs(days)} day(s) overdue`;
-    }
-
-    if (days === 0) return "Due today";
-
-    return `${days} day(s) remaining`;
-  };
-
   const filteredGoals = goals
     .filter((goal) => {
-      const matchesSearch = goal.title
-        .toLowerCase()
-        .includes(searchTerm.trim().toLowerCase());
+      const search = searchTerm.trim().toLowerCase();
 
-      const matchesPriority =
-        priorityFilter === "All" ||
-        goal.priority === priorityFilter;
-
-      const matchesStatus =
-        statusFilter === "All" ||
-        getStatus(goal) === statusFilter;
-
-      return matchesSearch && matchesPriority && matchesStatus;
+      return (
+        goal.title.toLowerCase().includes(search) &&
+        (priorityFilter === "All" ||
+          goal.priority === priorityFilter) &&
+        (statusFilter === "All" ||
+          getGoalStatus(goal, today) === statusFilter)
+      );
     })
     .sort((a, b) =>
       sortOrder === "nearest"
@@ -70,27 +84,7 @@ function Goals() {
         : b.targetDate.localeCompare(a.targetDate)
     );
 
-  const stats = [
-    { label: "Total Goals", value: goals.length },
-    {
-      label: "Completed",
-      value: goals.filter((goal) => goal.completed).length,
-    },
-    {
-      label: "Pending",
-      value: goals.filter(
-        (goal) => getStatus(goal) === "Pending"
-      ).length,
-    },
-    {
-      label: "Overdue",
-      value: goals.filter(
-        (goal) => getStatus(goal) === "Overdue"
-      ).length,
-    },
-  ];
-
-  const handleClear = () => {
+  const clearFilters = () => {
     setSearchTerm("");
     setPriorityFilter("All");
     setStatusFilter("All");
@@ -129,25 +123,43 @@ function Goals() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <h1 className="text-2xl font-bold">Goals Tracker</h1>
-
-        <button
-          onClick={handleAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-        >
+      <PageTitle
+        title="Goals"
+        description="Set preparation milestones, manage deadlines and stay consistent."
+      >
+        <Button icon={Plus} onClick={handleAdd}>
           Add Goal
-        </button>
-      </div>
+        </Button>
+      </PageTitle>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="border rounded-lg p-4">
-            <p className="text-sm text-gray-500">{stat.label}</p>
-            <p className="text-2xl font-bold">{stat.value}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Goals"
+          value={stats.total}
+          icon={Target}
+          variant="indigo"
+        />
+
+        <StatCard
+          title="Completed"
+          value={stats.completed}
+          icon={CheckCircle2}
+          variant="green"
+        />
+
+        <StatCard
+          title="Pending"
+          value={stats.pending}
+          icon={Clock}
+          variant="blue"
+        />
+
+        <StatCard
+          title="Overdue"
+          value={stats.overdue}
+          icon={AlertCircle}
+          variant="amber"
+        />
       </div>
 
       {showForm && (
@@ -158,122 +170,176 @@ function Goals() {
         />
       )}
 
-      {/* Search and filters */}
-      <div className="flex flex-wrap gap-3">
-        <input
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search goals..."
-          className="border p-2 rounded"
-        />
-
-        <select
+      <FilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        placeholder="Search goals..."
+        onClear={clearFilters}
+      >
+        <FilterSelect
+          label="Priority"
           value={priorityFilter}
-          onChange={(e) => setPriorityFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Priorities</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
-        </select>
+          onChange={setPriorityFilter}
+          options={[
+            { value: "All", label: "All Priorities" },
+            ...priorities.map((priority) => ({
+              value: priority,
+              label: priority,
+            })),
+          ]}
+        />
 
-        <select
+        <FilterSelect
+          label="Goal status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Completed">Completed</option>
-          <option value="Overdue">Overdue</option>
-        </select>
+          onChange={setStatusFilter}
+          options={[
+            { value: "All", label: "All Statuses" },
+            ...statuses.map((status) => ({
+              value: status,
+              label: status,
+            })),
+          ]}
+        />
 
-        <select
+        <FilterSelect
+          label="Sort deadlines"
           value={sortOrder}
-          onChange={(e) => setSortOrder(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="nearest">Nearest Deadline</option>
-          <option value="farthest">Farthest Deadline</option>
-        </select>
+          onChange={setSortOrder}
+          options={[
+            { value: "nearest", label: "Nearest Deadline" },
+            { value: "farthest", label: "Farthest Deadline" },
+          ]}
+        />
+      </FilterBar>
 
-        <button
-          onClick={handleClear}
-          className="border-2 border-red-500 p-1 rounded"
-        >
-          Clear Filters
-        </button>
-      </div>
+      <p className="text-sm text-muted">
+        Showing {filteredGoals.length} of {goals.length} goals
+      </p>
 
-      {/* Goals list */}
       {goals.length === 0 ? (
-        <EmptyState
-          title="No goals added yet"
-          description="Set your first preparation goal."
-        />
+        <div className="panel">
+          <EmptyState
+            icon={Target}
+            title="No goals yet"
+            description="Create your first preparation goal and start working towards it."
+          >
+            <Button icon={Plus} onClick={handleAdd}>
+              Add Goal
+            </Button>
+          </EmptyState>
+        </div>
       ) : filteredGoals.length === 0 ? (
-        <EmptyState
-          title="No matching goals"
-          description="Try changing your search or filters."
-        />
+        <div className="panel">
+          <EmptyState
+            icon={SearchX}
+            title="No matching goals"
+            description="Try changing your search or filters."
+          >
+            <Button variant="secondary" onClick={clearFilters}>
+              Clear Filters
+            </Button>
+          </EmptyState>
+        </div>
       ) : (
-        <div className="grid gap-4">
-          {filteredGoals.map((goal) => (
-            <div
-              key={goal.id}
-              className="border rounded-lg p-4 space-y-3"
-            >
-              <h2
-                className={`font-semibold ${
-                  goal.completed ? "line-through text-gray-500" : ""
-                }`}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          {filteredGoals.map((goal) => {
+            const status = getGoalStatus(goal, today);
+            const days = getDaysRemaining(goal.targetDate);
+
+            const deadlineLabel = goal.completed
+              ? "Completed"
+              : days === 0
+                ? "Due today"
+                : days < 0
+                  ? `${Math.abs(days)}d overdue`
+                  : `${days}d remaining`;
+
+            return (
+              <article
+                key={goal.id}
+                className="panel min-w-0 flex flex-col gap-4 transition-shadow hover:shadow-md"
               >
-                {goal.title}
-              </h2>
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`rounded-xl p-3 shrink-0 ${
+                      goal.completed
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-primary-light text-primary"
+                    }`}
+                  >
+                    {goal.completed ? (
+                      <CheckCircle2 size={22} />
+                    ) : (
+                      <Target size={22} />
+                    )}
+                  </div>
 
-              {goal.description && <p>{goal.description}</p>}
+                  <div className="flex-1 min-w-0">
+                    <h2
+                      className={`font-semibold wrap-break-word ${
+                        goal.completed ? "line-through text-muted" : ""
+                      }`}
+                    >
+                      {goal.title}
+                    </h2>
 
-              <p>Priority: {goal.priority}</p>
-              <p>Deadline: {formatDate(goal.targetDate)}</p>
-              <p>Status: {getStatus(goal)}</p>
+                    <p className="text-xs text-muted mt-1">
+                      Preparation milestone
+                    </p>
+                  </div>
 
-              <p
-                className={
-                  getStatus(goal) === "Overdue"
-                    ? "text-red-600"
-                    : "text-gray-500"
-                }
-              >
-                {getDeadlineLabel(goal)}
-              </p>
+                  <CardActions
+                    onEdit={() => handleEdit(goal)}
+                    onDelete={() => handleDelete(goal.id)}
+                  />
+                </div>
 
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={() => handleToggle(goal.id)}
-                  className="text-green-600"
-                >
-                  {goal.completed
-                    ? "Mark Pending"
-                    : "Mark Completed"}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={status} />
+                  <StatusBadge status={goal.priority} />
+                </div>
 
-                <button
-                  onClick={() => handleEdit(goal)}
-                  className="text-blue-600"
-                >
-                  Edit
-                </button>
+                {goal.description && (
+                  <p className="text-sm text-muted whitespace-pre-wrap wrap-break-word">
+                    {goal.description}
+                  </p>
+                )}
 
-                <button
-                  onClick={() => handleDelete(goal.id)}
-                  className="text-red-600"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
+                <div className="mt-auto border-t border-line pt-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-sm text-muted">
+                      <CalendarDays size={16} />
+                      {formatDate(goal.targetDate)}
+                    </span>
+
+                    <span
+                      className={`text-xs font-medium ${
+                        status === "Overdue"
+                          ? "text-danger"
+                          : goal.completed
+                            ? "text-success"
+                            : "text-muted"
+                      }`}
+                    >
+                      {deadlineLabel}
+                    </span>
+                  </div>
+
+                  <Button
+                    variant={goal.completed ? "secondary" : "primary"}
+                    icon={goal.completed ? Undo2 : Check}
+                    onClick={() => handleToggle(goal.id)}
+                    className="w-full"
+                  >
+                    {goal.completed
+                      ? "Mark as Pending"
+                      : "Mark as Completed"}
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

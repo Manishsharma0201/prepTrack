@@ -1,7 +1,37 @@
 
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { UserRound, Save, CheckCircle2 } from "lucide-react";
+
 import { updateProfile } from "./profileSlice";
+import Button from "../../components/common/Button";
+
+const fields = [
+  {
+    name: "name",
+    label: "Full Name",
+    placeholder: "Enter your name",
+    type: "text",
+  },
+  {
+    name: "email",
+    label: "Email Address",
+    placeholder: "you@example.com",
+    type: "email",
+  },
+  {
+    name: "college",
+    label: "College / University",
+    placeholder: "Enter your college name",
+    type: "text",
+  },
+  {
+    name: "targetRole",
+    label: "Target Job Role",
+    placeholder: "e.g. Software Developer",
+    type: "text",
+  },
+];
 
 function ProfileForm() {
   const dispatch = useDispatch();
@@ -10,12 +40,13 @@ function ProfileForm() {
   const [formData, setFormData] = useState({ ...user });
   const [saved, setSaved] = useState(false);
 
-  const fields = [
-    { name: "name", label: "Full Name", type: "text" },
-    { name: "email", label: "Email", type: "email" },
-    { name: "college", label: "College", type: "text" },
-    { name: "targetRole", label: "Target Job Role", type: "text" },
-  ];
+  const initials = user.name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,9 +63,9 @@ function ProfileForm() {
     e.preventDefault();
 
     const data = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [
-        key,
-        value.trim(),
+      fields.map(({ name }) => [
+        name,
+        formData[name].trim(),
       ])
     );
 
@@ -44,41 +75,68 @@ function ProfileForm() {
   };
 
   return (
-    <section className="border rounded-xl p-5 space-y-4">
-      <h2 className="text-lg font-semibold">Your Profile</h2>
+    <section className="panel space-y-6">
+      <div>
+        <h2 className="text-lg font-semibold">
+          Personal Profile
+        </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+        <p className="text-sm text-muted mt-1">
+          Personalize your preparation workspace.
+        </p>
+      </div>
+
+      <div className="flex items-center gap-4 border-b border-line pb-6">
+        <div className="size-16 rounded-full bg-primary-light text-primary flex items-center justify-center text-xl font-semibold shrink-0">
+          {initials || <UserRound size={28} />}
+        </div>
+
+        <div className="min-w-0">
+          <h3 className="font-semibold wrap-break-word">
+            {user.name || "Your Profile"}
+          </h3>
+
+          <p className="text-sm text-muted mt-1 wrap-break-word">
+            {user.targetRole || "Placement Aspirant"}
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {fields.map((field) => (
-            <div key={field.name} className="space-y-1">
-              <label htmlFor={field.name}>
-                {field.label}
+          {fields.map(({ name, label, placeholder, type }) => (
+            <div key={name}>
+              <label htmlFor={`profile-${name}`} className="form-label">
+                {label}
               </label>
 
               <input
-                id={field.name}
-                name={field.name}
-                type={field.type}
-                value={formData[field.name] ?? ""}
+                id={`profile-${name}`}
+                name={name}
+                type={type}
+                value={formData[name]}
                 onChange={handleChange}
-                className="w-full border rounded-lg p-2"
+                placeholder={placeholder}
+                className="form-control"
               />
             </div>
           ))}
         </div>
 
-        <button
-          type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-        >
-          Save Profile
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <div role="status">
+            {saved && (
+              <p className="inline-flex items-center gap-2 text-sm text-success">
+                <CheckCircle2 size={17} />
+                Profile saved successfully.
+              </p>
+            )}
+          </div>
 
-        {saved && (
-          <p role="status" className="text-green-600 text-sm">
-            Profile saved successfully.
-          </p>
-        )}
+          <Button type="submit" icon={Save}>
+            Save Changes
+          </Button>
+        </div>
       </form>
     </section>
   );

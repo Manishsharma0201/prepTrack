@@ -1,17 +1,49 @@
+
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import {
+  Plus,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  TrendingUp,
+  ExternalLink,
+  SearchX,
+} from "lucide-react";
+
 import {
   deleteResource,
   updateProgress,
 } from "../features/learning/learningSlice";
+
+import {
+  selectResources,
+  selectLearningStats,
+} from "../features/learning/learningSelectors";
+
 import ResourceForm from "../features/learning/ResourceForm";
+import PageTitle from "../components/common/PageTitle";
+import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
+import StatusBadge from "../components/common/StatusBadge";
+import FilterBar from "../components/common/FilterBar";
+import FilterSelect from "../components/common/FilterSelect";
+import CardActions from "../components/common/CardActions";
+import StatCard from "../components/dashboard/StatCard";
+
+const statuses = ["Not Started", "In Progress", "Completed"];
+
+const getStatus = (progress) => {
+  if (progress === 100) return "Completed";
+  if (progress === 0) return "Not Started";
+  return "In Progress";
+};
 
 function LearningTracker() {
   const dispatch = useDispatch();
 
-  const resources = useSelector((state) => state.learning.resources);
-  const [progressValues, setProgressValues] = useState({});
+  const resources = useSelector(selectResources);
+  const stats = useSelector(selectLearningStats);
 
   const [showForm, setShowForm] = useState(false);
   const [editingResource, setEditingResource] = useState(null);
@@ -20,29 +52,33 @@ function LearningTracker() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const getStatus = (progress) => {
-    if (progress === 0) return "Not Started";
-    if (progress === 100) return "Completed";
-    return "In Progress";
-  };
+  const [progressValues, setProgressValues] = useState({});
 
-  const categories = [
-    ...new Set(resources.map((resource) => resource.category)),
-  ].filter(Boolean);
+  const categories = [...new Set(
+    resources.map((resource) => resource.category).filter(Boolean)
+  )].sort();
 
   const filteredResources = resources.filter((resource) => {
-    const matchesSearch = resource.title
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+    const search = searchTerm.trim().toLowerCase();
 
-    const matchesCategory =
-      categoryFilter === "All" || resource.category === categoryFilter;
+    const matchesSearch = [resource.title, resource.category].some(
+      (value) => (value ?? "").toLowerCase().includes(search)
+    );
 
-    const matchesStatus =
-      statusFilter === "All" || getStatus(resource.progress) === statusFilter;
-
-    return matchesSearch && matchesCategory && matchesStatus;
+    return (
+      matchesSearch &&
+      (categoryFilter === "All" ||
+        resource.category === categoryFilter) &&
+      (statusFilter === "All" ||
+        getStatus(resource.progress) === statusFilter)
+    );
   });
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setCategoryFilter("All");
+    setStatusFilter("All");
+  };
 
   const handleAdd = () => {
     setEditingResource(null);
@@ -60,61 +96,88 @@ function LearningTracker() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Delete this resource?")) {
+    if (window.confirm("Delete this learning resource?")) {
       dispatch(deleteResource(id));
     }
   };
 
-  const handleProgressChange = (id, progress) => {
-    dispatch(
-      updateProgress({
-        id,
-        progress: Number(progress),
-        updatedAt: new Date().toISOString(),
-      }),
-    );
+  const handleProgressChange = (id, value) => {
+    setProgressValues((prev) => ({
+      ...prev,
+      [id]: value,
+    }));
   };
 
-  const handleProgressBlur = (id) => {
-  const value = progressValues[id];
+  const handleProgressBlur = (resource) => {
+    const value = progressValues[resource.id];
 
-  if (value === undefined) return;
+    if (value === undefined) return;
 
-  const progress = Number(value);
+    const progress = Number(value);
 
-  if (
-    value.trim() !== "" &&
-    Number.isInteger(progress) &&
-    progress >= 0 &&
-    progress <= 100
-  ) {
-    handleProgressChange(id, progress);
-  }
+    if (
+      value.trim() !== "" &&
+      Number.isInteger(progress) &&
+      progress >= 0 &&
+      progress <= 100 &&
+      progress !== resource.progress
+    ) {
+      dispatch(
+        updateProgress({
+          id: resource.id,
+          progress,
+          updatedAt: new Date().toISOString(),
+        })
+      );
+    }
 
-  setProgressValues((prev) => {
-    const updated = { ...prev };
-    delete updated[id];
-    return updated;
-  });
-};
-
-  const handleClear = () => {
-    setCategoryFilter("All");
-    setStatusFilter("All");
-    setSearchTerm("")
+    setProgressValues((prev) => {
+      const updated = { ...prev };
+      delete updated[resource.id];
+      return updated;
+    });
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Learning Tracker</h1>
-
-        <button
-          onClick={handleAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-        >
+      <PageTitle
+        title="Learning Tracker"
+        description="Organize your learning resources and monitor your progress."
+      >
+        <Button icon={Plus} onClick={handleAdd}>
           Add Resource
-        </button>
+        </Button>
+      </PageTitle>
+
+      {/* Summary statistics */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Resources"
+          value={stats.total}
+          icon={BookOpen}
+          variant="indigo"
+        />
+
+        <StatCard
+          title="Completed"
+          value={stats.completed}
+          icon={CheckCircle2}
+          variant="green"
+        />
+
+        <StatCard
+          title="In Progress"
+          value={stats.inProgress}
+          icon={Clock}
+          variant="blue"
+        />
+
+        <StatCard
+          title="Average Progress"
+          value={`${stats.averageProgress}%`}
+          icon={TrendingUp}
+          variant="amber"
+        />
       </div>
 
       {showForm && (
@@ -125,120 +188,178 @@ function LearningTracker() {
         />
       )}
 
-      {/* Search and filters */}
-      <div className="flex flex-wrap gap-3">
-        <input
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search resources..."
-          className="border p-2 rounded"
+      {/* Filters */}
+      <FilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        placeholder="Search resources..."
+        onClear={clearFilters}
+      >
+        <FilterSelect
+          label="Category"
+          value={categoryFilter}
+          onChange={setCategoryFilter}
+          options={[
+            { value: "All", label: "All Categories" },
+            ...categories.map((category) => ({
+              value: category,
+              label: category,
+            })),
+          ]}
         />
 
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Categories</option>
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
-
-        <select
+        <FilterSelect
+          label="Status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Statuses</option>
-          <option value="Not Started">Not Started</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Completed">Completed</option>
-        </select>
-        <button onClick={handleClear} className="border-2 border-red-500 p-1 ">
-          Clear Filters
-        </button>
-      </div>
+          onChange={setStatusFilter}
+          options={[
+            { value: "All", label: "All Statuses" },
+            ...statuses.map((status) => ({
+              value: status,
+              label: status,
+            })),
+          ]}
+        />
+      </FilterBar>
+
+      <p className="text-sm text-muted">
+        Showing {filteredResources.length} of {resources.length} resources
+      </p>
 
       {/* Resource list */}
       {resources.length === 0 ? (
-        <EmptyState
-          title="No resources added yet."
-          description="Add your first learning resource to start tracking."
-        />
-      ) : // <p>No learning resources added yet.</p>
-      filteredResources.length === 0 ? (
-        <EmptyState
-          title="No resources matched."
-          description="No resources found matching with filters."
-        />
+        <div className="panel">
+          <EmptyState
+            icon={BookOpen}
+            title="No learning resources yet"
+            description="Add courses, tutorials or study materials to track your learning."
+          >
+            <Button icon={Plus} onClick={handleAdd}>
+              Add Resource
+            </Button>
+          </EmptyState>
+        </div>
+      ) : filteredResources.length === 0 ? (
+        <div className="panel">
+          <EmptyState
+            icon={SearchX}
+            title="No matching resources"
+            description="Try changing your search or filters."
+          >
+            <Button variant="secondary" onClick={clearFilters}>
+              Clear Filters
+            </Button>
+          </EmptyState>
+        </div>
       ) : (
-        // <p>No matching resources found.</p>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {filteredResources.map((resource) => (
-            <div key={resource.id} className="border rounded-lg p-4 space-y-3">
-              <h2 className="font-semibold">{resource.title}</h2>
+            <article
+              key={resource.id}
+              className="panel min-w-0 flex flex-col gap-4
+                transition-shadow hover:shadow-md"
+            >
+              <div className="flex justify-between items-start gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-semibold wrap-break-word">
+                    {resource.title}
+                  </h2>
 
-              <p>Category: {resource.category}</p>
-              <p>Status: {getStatus(resource.progress)}</p>
-              <p>Progress: {resource.progress}%</p>
+                  <p className="text-sm text-muted mt-1 wrap-break-word">
+                    {resource.category}
+                  </p>
+                </div>
 
-              {/* Progress bar */}
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-blue-600 h-2 rounded-full"
-                  style={{ width: `${resource.progress}%` }}
+                <CardActions
+                  onEdit={() => handleEdit(resource)}
+                  onDelete={() => handleDelete(resource.id)}
                 />
               </div>
 
-              {/* Quick progress update */}
-              <div className="flex gap-2 items-center">
-                <label>Update progress:</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={progressValues[resource.id] ?? resource.progress}
-                  onChange={(e) =>
-                    setProgressValues((prev) => ({
-                      ...prev,
-                      [resource.id]: e.target.value,
-                    }))
-                  }
-                  onBlur={() => handleProgressBlur(resource.id)}
-                  className="border p-1 rounded w-20"
-                />
+              <div className="flex flex-wrap items-center gap-3">
+                <StatusBadge status={getStatus(resource.progress)} />
+
+                {resource.resourceUrl && (
+                  <a
+                    href={resource.resourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5
+                      text-sm font-medium text-primary hover:underline"
+                  >
+                    Open Resource
+                    <ExternalLink size={14} />
+                  </a>
+                )}
               </div>
 
-              {resource.resourceUrl && (
-                <a
-                  href={resource.resourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 underline"
-                >
-                  Open Resource
-                </a>
+              {resource.notes && (
+                <p className="text-sm text-muted whitespace-pre-wrap wrap-break-word">
+                  {resource.notes}
+                </p>
               )}
 
-              <div className="flex gap-3">
-                <button
-                  onClick={() => handleEdit(resource)}
-                  className="text-blue-600"
-                >
-                  Edit
-                </button>
+              {/* Progress */}
+              <div className="mt-auto space-y-3 border-t border-line pt-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium">
+                    Learning Progress
+                  </span>
 
-                <button
-                  onClick={() => handleDelete(resource.id)}
-                  className="text-red-600"
+                  <span className="text-sm font-semibold text-primary">
+                    {resource.progress}%
+                  </span>
+                </div>
+
+                <div
+                  className="h-2.5 bg-app-bg rounded-full overflow-hidden"
+                  role="progressbar"
+                  aria-label={resource.title}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={resource.progress}
                 >
-                  Delete
-                </button>
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      resource.progress === 100
+                        ? "bg-success"
+                        : "bg-primary"
+                    }`}
+                    style={{ width: `${resource.progress}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <label
+                    htmlFor={`progress-${resource.id}`}
+                    className="text-xs text-muted"
+                  >
+                    Update progress (%)
+                  </label>
+
+                  <input
+                    id={`progress-${resource.id}`}
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={
+                      progressValues[resource.id] ?? resource.progress
+                    }
+                    onChange={(e) =>
+                      handleProgressChange(resource.id, e.target.value)
+                    }
+                    onBlur={() => handleProgressBlur(resource)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.currentTarget.blur();
+                      }
+                    }}
+                    className="form-control w-24 text-center"
+                  />
+                </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

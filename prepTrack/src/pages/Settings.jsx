@@ -1,20 +1,20 @@
 
+import PageTitle from "../components/common/PageTitle";
 import ProfileForm from "../features/profile/ProfileForm";
 import DataManagement from "../components/common/DataManagement";
 
 function Settings() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
+      <PageTitle
+        title="Settings"
+        description="Manage your profile, preferences and preparation data."
+      />
 
-        <p className="text-gray-500">
-          Manage your profile and preparation data.
-        </p>
+      <div className="max-w-4xl space-y-6">
+        <ProfileForm />
+        <DataManagement />
       </div>
-
-      <ProfileForm />
-      <DataManagement />
     </div>
   );
 }

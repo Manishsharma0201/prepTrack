@@ -2,39 +2,67 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
+  Plus,
+  BriefcaseBusiness,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  ExternalLink,
+  CalendarDays,
+  SearchX,
+} from "lucide-react";
+
+import {
   deleteApplication,
   updateApplicationStatus,
 } from "../features/applications/applicationsSlice";
+
+import {
+  selectApplications,
+  selectApplicationStats,
+} from "../features/applications/applicationSelectors";
+
 import ApplicationForm, {
   APPLICATION_STATUSES,
 } from "../features/applications/ApplicationForm";
+
+import PageTitle from "../components/common/PageTitle";
+import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
+import StatusBadge from "../components/common/StatusBadge";
+import FilterBar from "../components/common/FilterBar";
+import FilterSelect from "../components/common/FilterSelect";
+import CardActions from "../components/common/CardActions";
+import StatCard from "../components/dashboard/StatCard";
+import { formatDate } from "../utils/dateUtils";
 
 function Applications() {
   const dispatch = useDispatch();
 
-  const applications = useSelector(
-    (state) => state.applications.applications
-  );
+  const applications = useSelector(selectApplications);
+  const stats = useSelector(selectApplicationStats);
 
   const [showForm, setShowForm] = useState(false);
   const [editingApplication, setEditingApplication] = useState(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
 
-  const search = searchTerm.trim().toLowerCase();
-
   const filteredApplications = applications
-    .filter((app) => {
-      const matchesSearch =
-        app.company.toLowerCase().includes(search) ||
-        app.role.toLowerCase().includes(search);
+    .filter((application) => {
+      const search = searchTerm.trim().toLowerCase();
 
-      const matchesStatus =
-        statusFilter === "All" || app.status === statusFilter;
+      const matchesSearch = [
+        application.company,
+        application.role,
+      ].some((value) => value.toLowerCase().includes(search));
 
-      return matchesSearch && matchesStatus;
+      return (
+        matchesSearch &&
+        (statusFilter === "All" ||
+          application.status === statusFilter)
+      );
     })
     .sort((a, b) =>
       sortOrder === "newest"
@@ -42,30 +70,11 @@ function Applications() {
         : a.applicationDate.localeCompare(b.applicationDate)
     );
 
-  const stats = [
-    {
-      label: "Total Applications",
-      value: applications.length,
-    },
-    {
-      label: "In Progress",
-      value: applications.filter((app) =>
-        ["Applied", "Assessment", "Interview"].includes(app.status)
-      ).length,
-    },
-    {
-      label: "Selected",
-      value: applications.filter(
-        (app) => app.status === "Selected"
-      ).length,
-    },
-    {
-      label: "Rejected",
-      value: applications.filter(
-        (app) => app.status === "Rejected"
-      ).length,
-    },
-  ];
+  const clearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("All");
+    setSortOrder("newest");
+  };
 
   const handleAdd = () => {
     setEditingApplication(null);
@@ -98,33 +107,45 @@ function Applications() {
     );
   };
 
-  const handleClear = () => {
-    setSearchTerm("");
-    setStatusFilter("All");
-    setSortOrder("newest");
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <h1 className="text-2xl font-bold">Applications Tracker</h1>
-
-        <button
-          onClick={handleAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-        >
+      <PageTitle
+        title="Applications"
+        description="Manage your job applications and track your recruitment progress."
+      >
+        <Button icon={Plus} onClick={handleAdd}>
           Add Application
-        </button>
-      </div>
+        </Button>
+      </PageTitle>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="border rounded-lg p-4">
-            <p className="text-sm text-gray-500">{stat.label}</p>
-            <p className="text-2xl font-bold">{stat.value}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Applications"
+          value={stats.total}
+          icon={BriefcaseBusiness}
+          variant="indigo"
+        />
+
+        <StatCard
+          title="Active Applications"
+          value={stats.active}
+          icon={Clock}
+          variant="blue"
+        />
+
+        <StatCard
+          title="Selected"
+          value={stats.selected}
+          icon={CheckCircle2}
+          variant="green"
+        />
+
+        <StatCard
+          title="Rejected"
+          value={stats.rejected}
+          icon={XCircle}
+          variant="amber"
+        />
       </div>
 
       {showForm && (
@@ -135,76 +156,127 @@ function Applications() {
         />
       )}
 
-      {/* Search, filters and sorting */}
-      <div className="flex flex-wrap gap-3">
-        <input
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search company or role..."
-          className="border p-2 rounded"
-        />
-
-        <select
+      <FilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        placeholder="Search company or role..."
+        onClear={clearFilters}
+      >
+        <FilterSelect
+          label="Application status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Statuses</option>
+          onChange={setStatusFilter}
+          options={[
+            { value: "All", label: "All Statuses" },
+            ...APPLICATION_STATUSES.map((status) => ({
+              value: status,
+              label: status,
+            })),
+          ]}
+        />
 
-          {APPLICATION_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
-
-        <select
+        <FilterSelect
+          label="Sort applications"
           value={sortOrder}
-          onChange={(e) => setSortOrder(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-        </select>
-      </div>
+          onChange={setSortOrder}
+          options={[
+            { value: "newest", label: "Newest First" },
+            { value: "oldest", label: "Oldest First" },
+          ]}
+        />
+      </FilterBar>
 
-      {/* Applications list */}
+      <p className="text-sm text-muted">
+        Showing {filteredApplications.length} of {applications.length} applications
+      </p>
+
       {applications.length === 0 ? (
-        <EmptyState
-          title="No applications yet"
-          description="Add your first job application to start tracking."
-        />
+        <div className="panel">
+          <EmptyState
+            icon={BriefcaseBusiness}
+            title="No applications yet"
+            description="Add your first job application to start tracking your placement journey."
+          >
+            <Button icon={Plus} onClick={handleAdd}>
+              Add Application
+            </Button>
+          </EmptyState>
+        </div>
       ) : filteredApplications.length === 0 ? (
-        <EmptyState
-          title="No matching applications"
-          description="Try changing your search or filters."
-        />
+        <div className="panel">
+          <EmptyState
+            icon={SearchX}
+            title="No matching applications"
+            description="Try changing your search or filters."
+          >
+            <Button variant="secondary" onClick={clearFilters}>
+              Clear Filters
+            </Button>
+          </EmptyState>
+        </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {filteredApplications.map((application) => (
-            <div
+            <article
               key={application.id}
-              className="border rounded-lg p-4 space-y-3"
+              className="panel min-w-0 flex flex-col gap-4 transition-shadow hover:shadow-md"
             >
-              <h2 className="text-lg font-semibold">
-                {application.company}
-              </h2>
+              <div className="flex items-start gap-3">
+                <div className="bg-primary-light text-primary rounded-xl p-3 shrink-0">
+                  <BriefcaseBusiness size={22} />
+                </div>
 
-              <p>Role: {application.role}</p>
-              <p>Applied on: {application.applicationDate}</p>
+                <div className="flex-1 min-w-0">
+                  <h2 className="font-semibold wrap-break-word">
+                    {application.company}
+                  </h2>
 
-              <div className="flex items-center gap-2">
-                <span>Status:</span>
+                  <p className="text-sm text-muted mt-1 wrap-break-word">
+                    {application.role}
+                  </p>
+                </div>
+
+                <CardActions
+                  onEdit={() => handleEdit(application)}
+                  onDelete={() => handleDelete(application.id)}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <StatusBadge status={application.status} />
+
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                  <CalendarDays size={15} />
+                  Applied {formatDate(application.applicationDate)}
+                </span>
+              </div>
+
+              {application.notes && (
+                <p className="text-sm text-muted whitespace-pre-wrap wrap-break-word">
+                  {application.notes}
+                </p>
+              )}
+
+              <div className="mt-auto border-t border-line pt-4 flex flex-wrap items-center gap-3">
+                {application.jobUrl && (
+                  <a
+                    href={application.jobUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  >
+                    View Job
+                    <ExternalLink size={14} />
+                  </a>
+                )}
 
                 <select
                   value={application.status}
                   onChange={(e) =>
-                    handleStatusChange(
-                      application.id,
-                      e.target.value
-                    )
+                    handleStatusChange(application.id, e.target.value)
                   }
-                  className="border p-1 rounded"
+                  aria-label={`Change status of ${application.company} application`}
+                  className="form-control sm:w-auto sm:ml-auto"
                 >
                   {APPLICATION_STATUSES.map((status) => (
                     <option key={status} value={status}>
@@ -213,38 +285,7 @@ function Applications() {
                   ))}
                 </select>
               </div>
-
-              {application.notes && (
-                <p>Notes: {application.notes}</p>
-              )}
-
-              {application.jobUrl && (
-                <a
-                  href={application.jobUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 underline"
-                >
-                  View Job
-                </a>
-              )}
-
-              <div className="flex gap-3">
-                <button
-                  onClick={() => handleEdit(application)}
-                  className="text-blue-600"
-                >
-                  Edit
-                </button>
-
-                <button
-                  onClick={() => handleDelete(application.id)}
-                  className="text-red-600"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

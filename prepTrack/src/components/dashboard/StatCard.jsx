@@ -15,9 +15,7 @@ function StatCard({
   return (
     <div className="panel min-w-0 transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-muted">
-          {title}
-        </p>
+        <p className="text-sm font-medium text-muted">{title}</p>
 
         {Icon && (
           <div className={`p-3 rounded-xl shrink-0 ${variants[variant]}`}>
@@ -26,13 +24,9 @@ function StatCard({
         )}
       </div>
 
-      <p className="mt-3 text-3xl font-bold tracking-tight">
-        {value}
-      </p>
+      <p className="mt-3 text-3xl font-bold tracking-tight">{value}</p>
 
-      <p className="mt-2 text-xs text-muted">
-        {description}
-      </p>
+      {description && <p className="mt-2 text-xs text-muted">{description}</p>}
     </div>
   );
 }

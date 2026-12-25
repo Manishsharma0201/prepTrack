@@ -1,7 +1,10 @@
 
 import { useState } from "react";
 import { useDispatch } from "react-redux";
+import { X, Save } from "lucide-react";
+
 import { addGoal, updateGoal } from "./goalsSlice";
+import Button from "../../components/common/Button";
 import { getTodayDate } from "../../utils/dateUtils";
 
 function GoalForm({ goal = null, onClose }) {
@@ -15,6 +18,8 @@ function GoalForm({ goal = null, onClose }) {
     priority: goal?.priority ?? "Medium",
   });
 
+  const [error, setError] = useState("");
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -22,93 +27,150 @@ function GoalForm({ goal = null, onClose }) {
       ...prev,
       [name]: value,
     }));
+
+    setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!formData.title.trim()) return;
+    const title = formData.title.trim();
 
-    const now = new Date().toISOString();
+    if (!title || !formData.targetDate) {
+      setError("Goal title and target date are required.");
+      return;
+    }
 
-    const data = {
+    const timestamp = new Date().toISOString();
+
+    const goalData = {
       ...formData,
-      title: formData.title.trim(),
-      updatedAt: now,
+      title,
+      description: formData.description.trim(),
+      id: goal?.id ?? crypto.randomUUID(),
+      completed: goal?.completed ?? false,
+      completedAt: goal?.completedAt ?? null,
+      createdAt: goal?.createdAt ?? timestamp,
+      updatedAt: timestamp,
     };
 
-    if (isEditing) {
-      dispatch(
-        updateGoal({
-          id: goal.id,
-          ...data,
-        })
-      );
-    } else {
-      dispatch(
-        addGoal({
-          id: crypto.randomUUID(),
-          ...data,
-          completed: false,
-          completedAt: null,
-          createdAt: now,
-        })
-      );
-    }
+    dispatch(
+      isEditing
+        ? updateGoal(goalData)
+        : addGoal(goalData)
+    );
 
     onClose();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <input
-        name="title"
-        value={formData.title}
-        onChange={handleChange}
-        placeholder="Goal title"
-        required
-      />
+    <section className="panel space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">
+            {isEditing ? "Edit Goal" : "Add Goal"}
+          </h2>
 
-      <textarea
-        name="description"
-        value={formData.description}
-        onChange={handleChange}
-        placeholder="Goal description (optional)"
-      />
+          <p className="text-sm text-muted mt-1">
+            Define a milestone for your preparation.
+          </p>
+        </div>
 
-      <div>
-        <label htmlFor="targetDate">Target date</label>
-
-        <input
-          id="targetDate"
-          name="targetDate"
-          type="date"
-          value={formData.targetDate}
-          onChange={handleChange}
-          required
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={X}
+          onClick={onClose}
+          aria-label="Close goal form"
         />
       </div>
 
-      <select
-        name="priority"
-        value={formData.priority}
-        onChange={handleChange}
-      >
-        <option value="Low">Low Priority</option>
-        <option value="Medium">Medium Priority</option>
-        <option value="High">High Priority</option>
-      </select>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <label htmlFor="goal-title" className="form-label">
+              Goal Title *
+            </label>
 
-      <div className="flex gap-3">
-        <button type="submit">
-          {isEditing ? "Update Goal" : "Add Goal"}
-        </button>
+            <input
+              id="goal-title"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="e.g. Solve 50 DSA problems"
+              className="form-control"
+              required
+            />
+          </div>
 
-        <button type="button" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
-    </form>
+          <div>
+            <label htmlFor="goal-date" className="form-label">
+              Target Date *
+            </label>
+
+            <input
+              id="goal-date"
+              name="targetDate"
+              type="date"
+              value={formData.targetDate}
+              onChange={handleChange}
+              className="form-control"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="goal-priority" className="form-label">
+              Priority
+            </label>
+
+            <select
+              id="goal-priority"
+              name="priority"
+              value={formData.priority}
+              onChange={handleChange}
+              className="form-control"
+            >
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="goal-description" className="form-label">
+              Description
+            </label>
+
+            <textarea
+              id="goal-description"
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Describe what you want to achieve..."
+              rows={4}
+              className="form-control resize-y"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
+
+        <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-4">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+
+          <Button type="submit" icon={Save}>
+            {isEditing ? "Save Changes" : "Add Goal"}
+          </Button>
+        </div>
+      </form>
+    </section>
   );
 }
 

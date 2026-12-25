@@ -1,41 +1,84 @@
+
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { deleteQuestion, updateQuestionStatus } from "../features/dsa/dsaSlice";
+import {
+  Plus,
+  Code2,
+  CheckCircle2,
+  Clock,
+  Circle,
+  ExternalLink,
+  SearchX,
+} from "lucide-react";
+
+import {
+  deleteQuestion,
+  updateQuestionStatus,
+} from "../features/dsa/dsaSlice";
+
+import {
+  selectQuestions,
+  selectDSAStats,
+} from "../features/dsa/dsaSelectors";
+
 import QuestionForm from "../features/dsa/QuestionForm";
+
+import PageTitle from "../components/common/PageTitle";
+import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
+import StatusBadge from "../components/common/StatusBadge";
+import FilterBar from "../components/common/FilterBar";
+import FilterSelect from "../components/common/FilterSelect";
+import CardActions from "../components/common/CardActions";
+import StatCard from "../components/dashboard/StatCard";
+
+const statuses = ["Not Started", "In Progress", "Solved"];
+const difficulties = ["Easy", "Medium", "Hard"];
 
 function DSATracker() {
   const dispatch = useDispatch();
-  const questions = useSelector((state) => state.dsa.questions);
+
+  const questions = useSelector(selectQuestions);
+  const stats = useSelector(selectDSAStats);
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [topicFilter, setTopicFilter] = useState("All");
   const [difficultyFilter, setDifficultyFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const [showForm, setShowForm] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState(null);
-
-  const topics = [
-    ...new Set(questions.map((question) => question.topic)),
-  ].filter(Boolean);
+  const topics = [...new Set(
+    questions.map((question) => question.topic).filter(Boolean)
+  )].sort();
 
   const filteredQuestions = questions.filter((question) => {
-    const matchesSearch = question.title
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+    const search = searchTerm.trim().toLowerCase();
 
-    const matchesTopic =
-      topicFilter === "All" || question.topic === topicFilter;
+    const matchesSearch = [
+      question.title,
+      question.topic,
+      question.platform,
+    ].some((value) =>
+      (value ?? "").toLowerCase().includes(search)
+    );
 
-    const matchesDifficulty =
-      difficultyFilter === "All" || question.difficulty === difficultyFilter;
-
-    const matchesStatus =
-      statusFilter === "All" || question.status === statusFilter;
-
-    return matchesSearch && matchesTopic && matchesDifficulty && matchesStatus;
+    return (
+      matchesSearch &&
+      (topicFilter === "All" || question.topic === topicFilter) &&
+      (difficultyFilter === "All" ||
+        question.difficulty === difficultyFilter) &&
+      (statusFilter === "All" || question.status === statusFilter)
+    );
   });
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setTopicFilter("All");
+    setDifficultyFilter("All");
+    setStatusFilter("All");
+  };
 
   const handleAdd = () => {
     setEditingQuestion(null);
@@ -47,53 +90,76 @@ function DSATracker() {
     setShowForm(true);
   };
 
+  const handleClose = () => {
+    setShowForm(false);
+    setEditingQuestion(null);
+  };
+
   const handleDelete = (id) => {
     if (window.confirm("Delete this question?")) {
       dispatch(deleteQuestion(id));
     }
   };
 
-  const handleClose = () => {
-    setShowForm(false);
-    setEditingQuestion(null);
-  };
+  const handleStatusChange = (question, status) => {
+    const timestamp = new Date().toISOString();
 
-  const handleStatusChange = (id, status) => {
-  const question = questions.find((q) => q.id === id);
-
-  dispatch(
-    updateQuestionStatus({
-      id,
-      status,
-      completedAt:
-        status === "Solved"
-          ? question.completedAt || new Date().toISOString()
-          : null,
-      updatedAt: new Date().toISOString(),
-    })
-  );
-};
-
-  const handleClear = () => {
-    setDifficultyFilter("All");
-    setStatusFilter("All");
-    setTopicFilter("All");
-    setSearchTerm("")
+    dispatch(
+      updateQuestionStatus({
+        id: question.id,
+        status,
+        completedAt:
+          status === "Solved"
+            ? question.completedAt ?? timestamp
+            : null,
+        updatedAt: timestamp,
+      })
+    );
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">DSA Tracker</h1>
-
-        <button
-          onClick={handleAdd}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-        >
+      <PageTitle
+        title="DSA Tracker"
+        description="Organize problems and track your problem-solving progress."
+      >
+        <Button icon={Plus} onClick={handleAdd}>
           Add Question
-        </button>
+        </Button>
+      </PageTitle>
+
+      {/* Summary statistics */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Questions"
+          value={stats.total}
+          icon={Code2}
+          variant="indigo"
+        />
+
+        <StatCard
+          title="Solved"
+          value={stats.solved}
+          icon={CheckCircle2}
+          variant="green"
+        />
+
+        <StatCard
+          title="In Progress"
+          value={stats.inProgress}
+          icon={Clock}
+          variant="blue"
+        />
+
+        <StatCard
+          title="Not Started"
+          value={stats.notStarted}
+          icon={Circle}
+          variant="amber"
+        />
       </div>
 
+      {/* Question form */}
       {showForm && (
         <QuestionForm
           key={editingQuestion?.id ?? "new"}
@@ -102,122 +168,152 @@ function DSATracker() {
         />
       )}
 
-      {/* Search and filters */}
-      <div className="flex flex-wrap gap-3">
-        <input
-          value={searchTerm}
-          type="text"
-          placeholder="Search questions..."
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="border p-2 rounded"
+      {/* Filters */}
+      <FilterBar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        placeholder="Search questions..."
+        onClear={clearFilters}
+      >
+        <FilterSelect
+          label="Topic"
+          value={topicFilter}
+          onChange={setTopicFilter}
+          options={[
+            { value: "All", label: "All Topics" },
+            ...topics.map((topic) => ({
+              value: topic,
+              label: topic,
+            })),
+          ]}
         />
 
-        <select
-          value={topicFilter}
-          onChange={(e) => setTopicFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Topics</option>
-          {topics.map((topic) => (
-            <option key={topic} value={topic}>
-              {topic}
-            </option>
-          ))}
-        </select>
-
-        <select
+        <FilterSelect
+          label="Difficulty"
           value={difficultyFilter}
-          onChange={(e) => setDifficultyFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Difficulties</option>
-          <option value="Easy">Easy</option>
-          <option value="Medium">Medium</option>
-          <option value="Hard">Hard</option>
-        </select>
+          onChange={setDifficultyFilter}
+          options={[
+            { value: "All", label: "All Difficulties" },
+            ...difficulties.map((difficulty) => ({
+              value: difficulty,
+              label: difficulty,
+            })),
+          ]}
+        />
 
-        <select
+        <FilterSelect
+          label="Status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border p-2 rounded"
-        >
-          <option value="All">All Statuses</option>
-          <option value="Not Started">Not Started</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Solved">Solved</option>
-        </select>
+          onChange={setStatusFilter}
+          options={[
+            { value: "All", label: "All Statuses" },
+            ...statuses.map((status) => ({
+              value: status,
+              label: status,
+            })),
+          ]}
+        />
+      </FilterBar>
 
-        <button onClick={handleClear} className="border-2 border-red-500 p-1 ">
-          Clear Filters
-        </button>
-      </div>
+      <p className="text-sm text-muted">
+        Showing {filteredQuestions.length} of {questions.length} questions
+      </p>
 
       {/* Question list */}
       {questions.length === 0 ? (
-        <EmptyState
-          title="No questions added yet"
-          description="Add your first DSA question to start tracking."
-        />
-      ) : // <p>No questions added yet.</p>
-      filteredQuestions.length === 0 ? (
-        <EmptyState
-          title="No questions matched"
-          description="No questions found matching with filters."
-        />
+        <div className="panel">
+          <EmptyState
+            icon={Code2}
+            title="No questions added yet"
+            description="Add your first DSA problem to start tracking your progress."
+          >
+            <Button icon={Plus} onClick={handleAdd}>
+              Add Question
+            </Button>
+          </EmptyState>
+        </div>
+      ) : filteredQuestions.length === 0 ? (
+        <div className="panel">
+          <EmptyState
+            icon={SearchX}
+            title="No matching questions"
+            description="Try changing your search or filters."
+          >
+            <Button variant="secondary" onClick={clearFilters}>
+              Clear Filters
+            </Button>
+          </EmptyState>
+        </div>
       ) : (
-        // <p>No matching questions found.</p>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredQuestions.map((question) => (
-            <div key={question.id} className="border rounded-lg p-4 space-y-2">
-              <h2 className="font-semibold">{question.title}</h2>
+            <article
+              key={question.id}
+              className="panel space-y-4 transition-shadow hover:shadow-md"
+            >
+              <div className="flex justify-between items-start gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-semibold wrap-break-word">
+                    {question.title}
+                  </h2>
 
-              <p>Platform: {question.platform}</p>
-              <p>Topic: {question.topic}</p>
-              <p>Difficulty: {question.difficulty}</p>
+                  <p className="text-sm text-muted mt-1 wrap-break-word">
+                    {[question.platform, question.topic]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
 
-              <div className="flex gap-2 items-center">
-                <span>Status:</span>
-
-                <select
-                  value={question.status}
-                  onChange={(e) =>
-                    handleStatusChange(question.id, e.target.value)
-                  }
-                  className="border p-1 rounded"
-                >
-                  <option value="Not Started">Not Started</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Solved">Solved</option>
-                </select>
+                <CardActions
+                  onEdit={() => handleEdit(question)}
+                  onDelete={() => handleDelete(question.id)}
+                />
               </div>
 
-              {question.problemUrl && (
-                <a
-                  href={question.problemUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 underline"
-                >
-                  Open Problem
-                </a>
+              {question.notes && (
+                <p className="text-sm text-muted whitespace-pre-wrap wrap-break-word">
+                  {question.notes}
+                </p>
               )}
 
-              <div className="flex gap-3">
-                <button
-                  onClick={() => handleEdit(question)}
-                  className="text-blue-600"
-                >
-                  Edit
-                </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <StatusBadge
+                  status={question.difficulty || "Unspecified"}
+                />
 
-                <button
-                  onClick={() => handleDelete(question.id)}
-                  className="text-red-600"
-                >
-                  Delete
-                </button>
+                {question.problemUrl && (
+                  <a
+                    href={question.problemUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5
+                      text-sm font-medium text-primary hover:underline"
+                  >
+                    Solve Problem
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+                  <StatusBadge status={question.status} />
+
+                  <select
+                    value={question.status}
+                    onChange={(e) =>
+                      handleStatusChange(question, e.target.value)
+                    }
+                    aria-label={`Change status of ${question.title}`}
+                    className="form-control sm:w-auto"
+                  >
+                    {statuses.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
