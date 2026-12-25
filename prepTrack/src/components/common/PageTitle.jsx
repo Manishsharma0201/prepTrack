@@ -1,18 +1,27 @@
-function PageTitle({ title, description, action }) {
+
+function PageTitle({ title, description, children }) {
   return (
-    <div className="flex justify-between items-center gap-4 mb-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="space-y-1">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
           {title}
         </h1>
+
         {description && (
-          <p className="text-slate-500 mt-1">{description}</p>
+          <p className="text-sm text-muted">
+            {description}
+          </p>
         )}
       </div>
 
-      {action}
+      {children && (
+        <div className="flex flex-wrap items-center gap-2">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
 
 export default PageTitle;
+  

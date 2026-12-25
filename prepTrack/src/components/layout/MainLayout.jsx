@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useState, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -6,19 +7,36 @@ import Header from "./Header";
 function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSidebarOpen]);
+
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-app-bg">
       <Sidebar
         isOpen={isSidebarOpen}
-        closeSidebar={() => setIsSidebarOpen(false)}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
-      <div className="flex-1 min-w-0">
+      <div className="lg:ml-64 min-h-screen min-w-0">
         <Header
-          openSidebar={() => setIsSidebarOpen(true)}
+          onMenuClick={() => setIsSidebarOpen(true)}
+          isSidebarOpen={isSidebarOpen}
         />
 
-        <main className="p-6">
+        <main className="p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto">
           <Outlet />
         </main>
       </div>
