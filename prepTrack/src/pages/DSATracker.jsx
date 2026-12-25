@@ -77,6 +77,7 @@ function DSATracker() {
     setDifficultyFilter("All");
     setStatusFilter("All");
     setTopicFilter("All");
+    setSearchTerm("")
   };
 
   return (

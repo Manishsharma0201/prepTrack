@@ -101,6 +101,7 @@ function LearningTracker() {
   const handleClear = () => {
     setCategoryFilter("All");
     setStatusFilter("All");
+    setSearchTerm("")
   };
 
   return (
