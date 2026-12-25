@@ -1,15 +1,38 @@
+const variants = {
+  indigo: "bg-primary-light text-primary",
+  blue: "bg-sky-100 text-sky-700",
+  amber: "bg-amber-100 text-amber-700",
+  green: "bg-emerald-100 text-emerald-700",
+};
 
-function StatCard({ title, value, description, icon: Icon }) {
+function StatCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+  variant = "indigo",
+}) {
   return (
-    <div className="border rounded-xl p-5 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-gray-500">{title}</p>
-        {Icon && <Icon size={22} className="text-blue-600" />}
+    <div className="panel min-w-0 transition-shadow hover:shadow-md">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-muted">
+          {title}
+        </p>
+
+        {Icon && (
+          <div className={`p-3 rounded-xl shrink-0 ${variants[variant]}`}>
+            <Icon size={21} strokeWidth={1.8} />
+          </div>
+        )}
       </div>
 
-      <h2 className="text-3xl font-bold">{value}</h2>
+      <p className="mt-3 text-3xl font-bold tracking-tight">
+        {value}
+      </p>
 
-      <p className="text-sm text-gray-500">{description}</p>
+      <p className="mt-2 text-xs text-muted">
+        {description}
+      </p>
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useSelector } from "react-redux";
 import {
   PieChart,
@@ -12,19 +11,18 @@ import {
 import { selectApplicationStats } from "../../features/applications/applicationSelectors";
 import ChartCard from "./ChartCard";
 
-const COLORS = {
+const colors = {
   Applied: "#3b82f6",
   Assessment: "#8b5cf6",
   Interview: "#f59e0b",
-  Selected: "#22c55e",
+  Selected: "#10b981",
   Rejected: "#ef4444",
   Withdrawn: "#94a3b8",
 };
 
 function ApplicationChart() {
-  const { statusDistribution } = useSelector(
-    selectApplicationStats
-  );
+  const { statusDistribution, total } =
+    useSelector(selectApplicationStats);
 
   const data = statusDistribution.filter(
     (item) => item.value > 0
@@ -32,8 +30,9 @@ function ApplicationChart() {
 
   return (
     <ChartCard
-      title="Application Status Distribution"
-      hasData={data.length > 0}
+      title="Application Pipeline"
+      description="Distribution of your job applications"
+      hasData={total > 0}
     >
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
@@ -41,20 +40,32 @@ function ApplicationChart() {
             data={data}
             dataKey="value"
             nameKey="name"
-            innerRadius="45%"
-            outerRadius="75%"
-            paddingAngle={3}
+            innerRadius="52%"
+            outerRadius="78%"
+            paddingAngle={data.length > 1 ? 3 : 0}
+            stroke="none"
           >
             {data.map((item) => (
               <Cell
                 key={item.name}
-                fill={COLORS[item.name]}
+                fill={colors[item.name] ?? "#94a3b8"}
               />
             ))}
           </Pie>
 
-          <Tooltip />
-          <Legend />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "var(--color-surface)",
+              border: "1px solid var(--color-line)",
+              borderRadius: "10px",
+              fontSize: "12px",
+            }}
+          />
+
+          <Legend
+            iconType="circle"
+            wrapperStyle={{ fontSize: 12 }}
+          />
         </PieChart>
       </ResponsiveContainer>
     </ChartCard>

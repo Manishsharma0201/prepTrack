@@ -1,74 +1,92 @@
-
 import { useSelector } from "react-redux";
 import {
   Code2,
   BookOpen,
   BriefcaseBusiness,
   Target,
+  Activity,
 } from "lucide-react";
 
 import { selectRecentActivity } from "../../features/dashboard/dashboardSelectors";
 import EmptyState from "../common/EmptyState";
 
-const activityIcons = {
-  dsa: Code2,
-  learning: BookOpen,
-  application: BriefcaseBusiness,
-  goal: Target,
+const activityTypes = {
+  dsa: {
+    icon: Code2,
+    style: "bg-primary-light text-primary",
+  },
+  learning: {
+    icon: BookOpen,
+    style: "bg-sky-100 text-sky-700",
+  },
+  application: {
+    icon: BriefcaseBusiness,
+    style: "bg-amber-100 text-amber-700",
+  },
+  goal: {
+    icon: Target,
+    style: "bg-emerald-100 text-emerald-700",
+  },
 };
 
 function RecentActivity() {
-  const activity = useSelector(selectRecentActivity);
+  const activities = useSelector(selectRecentActivity);
 
   return (
-    <section className="border rounded-xl p-5 space-y-4">
-      <h2 className="text-lg font-semibold">
-        Recent Activity
-      </h2>
+    <section className="panel">
+      <h2 className="font-semibold">Recent Activity</h2>
 
-      {activity.length === 0 ? (
+      <p className="text-xs text-muted mt-1 mb-4">
+        Your latest preparation updates
+      </p>
+
+      {activities.length === 0 ? (
         <EmptyState
+          icon={Activity}
           title="No recent activity"
-          description="Your preparation activity will appear here."
+          description="Your latest preparation updates will appear here."
         />
       ) : (
-        activity.map((item) => {
-          const Icon = activityIcons[item.type];
+        <div className="divide-y divide-line">
+          {activities.map((activity) => {
+            const { icon: Icon, style } =
+              activityTypes[activity.type] ?? {
+                icon: Activity,
+                style: "bg-app-bg text-muted",
+              };
 
-          return (
-            <div
-              key={item.id}
-              className="flex items-start gap-3 border-b pb-3"
-            >
-              <div className="bg-blue-50 text-blue-600 rounded-lg p-2">
-                <Icon size={18} />
-              </div>
+            return (
+              <div
+                key={activity.id}
+                className="flex items-center gap-3 py-4"
+              >
+                <div className={`p-2.5 rounded-xl shrink-0 ${style}`}>
+                  <Icon size={18} />
+                </div>
 
-              <div className="flex-1 min-w-0">
-                <p className="font-medium break-words">
-                  {item.title}
-                </p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">
+                    {activity.title}
+                  </p>
 
-                <p className="text-sm text-gray-500">
-                  {item.description}
-                </p>
+                  <p className="text-xs text-muted mt-1 truncate">
+                    {activity.description}
+                  </p>
+                </div>
 
-                <p className="text-xs text-gray-400 mt-1">
-                  {new Date(item.timestamp).toLocaleString(
+                <time
+                  dateTime={activity.timestamp}
+                  className="text-xs text-muted text-right shrink-0"
+                >
+                  {new Date(activity.timestamp).toLocaleDateString(
                     "en-IN",
-                    {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    }
+                    { day: "numeric", month: "short" }
                   )}
-                </p>
+                </time>
               </div>
-            </div>
-          );
-        })
+            );
+          })}
+        </div>
       )}
     </section>
   );
