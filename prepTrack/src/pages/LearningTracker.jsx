@@ -21,6 +21,9 @@ import {
   selectLearningStats,
 } from "../features/learning/learningSelectors";
 
+import { toast } from "sonner";
+import ConfirmDialog from "../components/common/ConfirmDialog";
+import useConfirm from "../hooks/useConfirm";
 import ResourceForm from "../features/learning/ResourceForm";
 import PageTitle from "../components/common/PageTitle";
 import Button from "../components/common/Button";
@@ -42,8 +45,11 @@ const getStatus = (progress) => {
 function LearningTracker() {
   const dispatch = useDispatch();
 
+  
   const resources = useSelector(selectResources);
   const stats = useSelector(selectLearningStats);
+  
+  const { confirm, dialogProps } = useConfirm();
 
   const [showForm, setShowForm] = useState(false);
   const [editingResource, setEditingResource] = useState(null);
@@ -96,10 +102,15 @@ function LearningTracker() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Delete this learning resource?")) {
+  confirm({
+    title: "Delete Resource?",
+    description: "This resource and its learning progress will be permanently deleted.",
+    onConfirm: () => {
       dispatch(deleteResource(id));
-    }
-  };
+      toast.success("Resource deleted successfully");
+    },
+  });
+};
 
   const handleProgressChange = (id, value) => {
     setProgressValues((prev) => ({
@@ -109,37 +120,47 @@ function LearningTracker() {
   };
 
   const handleProgressBlur = (resource) => {
-    const value = progressValues[resource.id];
+  const value = progressValues[resource.id];
 
-    if (value === undefined) return;
+  if (value === undefined) return;
 
-    const progress = Number(value);
+  const progress = Number(value);
 
-    if (
-      value.trim() !== "" &&
-      Number.isInteger(progress) &&
-      progress >= 0 &&
-      progress <= 100 &&
-      progress !== resource.progress
-    ) {
-      dispatch(
-        updateProgress({
-          id: resource.id,
-          progress,
-          updatedAt: new Date().toISOString(),
-        })
-      );
-    }
+  const isValid =
+    value.trim() !== "" &&
+    Number.isInteger(progress) &&
+    progress >= 0 &&
+    progress <= 100;
 
-    setProgressValues((prev) => {
-      const updated = { ...prev };
-      delete updated[resource.id];
-      return updated;
-    });
-  };
+  if (!isValid) {
+    toast.error("Enter a whole number between 0 and 100.");
+  } else if (progress !== resource.progress) {
+    dispatch(
+      updateProgress({
+        id: resource.id,
+        progress,
+        updatedAt: new Date().toISOString(),
+      })
+    );
+
+    toast.success(
+      progress === 100
+        ? "Learning resource completed!"
+        : `Progress updated to ${progress}%`
+    );
+  }
+
+  setProgressValues((prev) => {
+    const updated = { ...prev };
+    delete updated[resource.id];
+    return updated;
+  });
+};
 
   return (
+    
     <div className="space-y-6">
+      <ConfirmDialog {...dialogProps} />
       <PageTitle
         title="Learning Tracker"
         description="Organize your learning resources and monitor your progress."

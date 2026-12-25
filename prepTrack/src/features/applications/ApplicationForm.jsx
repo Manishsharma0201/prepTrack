@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   addApplication,
@@ -88,7 +89,7 @@ function ApplicationForm({ application = null, onClose }) {
         ? updateApplication(applicationData)
         : addApplication(applicationData)
     );
-
+    toast.success(isEditing ? "Application updated" : "Application added");
     onClose();
   };
 

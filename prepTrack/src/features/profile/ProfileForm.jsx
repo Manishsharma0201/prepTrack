@@ -1,7 +1,8 @@
 
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { UserRound, Save, CheckCircle2 } from "lucide-react";
+import { UserRound, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { updateProfile } from "./profileSlice";
 import Button from "../../components/common/Button";
@@ -38,7 +39,6 @@ function ProfileForm() {
   const user = useSelector((state) => state.profile.user);
 
   const [formData, setFormData] = useState({ ...user });
-  const [saved, setSaved] = useState(false);
 
   const initials = user.name
     .trim()
@@ -56,7 +56,6 @@ function ProfileForm() {
       [name]: value,
     }));
 
-    setSaved(false);
   };
 
   const handleSubmit = (e) => {
@@ -71,7 +70,7 @@ function ProfileForm() {
 
     dispatch(updateProfile(data));
     setFormData(data);
-    setSaved(true);
+    toast.success("Profile saved successfully");
   };
 
   return (
@@ -124,14 +123,7 @@ function ProfileForm() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <div role="status">
-            {saved && (
-              <p className="inline-flex items-center gap-2 text-sm text-success">
-                <CheckCircle2 size={17} />
-                Profile saved successfully.
-              </p>
-            )}
-          </div>
+          
 
           <Button type="submit" icon={Save}>
             Save Changes

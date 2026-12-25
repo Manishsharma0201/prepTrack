@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -13,22 +12,15 @@ import {
   Check,
 } from "lucide-react";
 
-import {
-  deleteGoal,
-  toggleGoal,
-} from "../features/goals/goalsSlice";
+import { deleteGoal, toggleGoal } from "../features/goals/goalsSlice";
 
-import {
-  selectGoals,
-  selectGoalStats,
-} from "../features/goals/goalSelectors";
+import { selectGoals, selectGoalStats } from "../features/goals/goalSelectors";
 
-import {
-  getTodayDate,
-  formatDate,
-  getDaysRemaining,
-} from "../utils/dateUtils";
+import { getTodayDate, formatDate, getDaysRemaining } from "../utils/dateUtils";
 
+import { toast } from "sonner";
+import ConfirmDialog from "../components/common/ConfirmDialog";
+import useConfirm from "../hooks/useConfirm";
 import GoalForm from "../features/goals/GoalForm";
 import PageTitle from "../components/common/PageTitle";
 import Button from "../components/common/Button";
@@ -54,9 +46,9 @@ function Goals() {
 
   const goals = useSelector(selectGoals);
 
-  const stats = useSelector((state) =>
-    selectGoalStats(state, today)
-  );
+  const stats = useSelector((state) => selectGoalStats(state, today));
+
+  const { confirm, dialogProps } = useConfirm();
 
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
@@ -72,16 +64,14 @@ function Goals() {
 
       return (
         goal.title.toLowerCase().includes(search) &&
-        (priorityFilter === "All" ||
-          goal.priority === priorityFilter) &&
-        (statusFilter === "All" ||
-          getGoalStatus(goal, today) === statusFilter)
+        (priorityFilter === "All" || goal.priority === priorityFilter) &&
+        (statusFilter === "All" || getGoalStatus(goal, today) === statusFilter)
       );
     })
     .sort((a, b) =>
       sortOrder === "nearest"
         ? a.targetDate.localeCompare(b.targetDate)
-        : b.targetDate.localeCompare(a.targetDate)
+        : b.targetDate.localeCompare(a.targetDate),
     );
 
   const clearFilters = () => {
@@ -107,22 +97,36 @@ function Goals() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Delete this goal?")) {
-      dispatch(deleteGoal(id));
-    }
+    confirm({
+      title: "Delete Goal?",
+      description: "This preparation goal will be permanently deleted.",
+      onConfirm: () => {
+        dispatch(deleteGoal(id));
+        toast.success("Goal deleted successfully");
+      },
+    });
   };
 
   const handleToggle = (id) => {
+    const goal = goals.find((item) => item.id === id);
+
+    if (!goal) return;
+
     dispatch(
       toggleGoal({
         id,
         timestamp: new Date().toISOString(),
-      })
+      }),
+    );
+
+    toast.success(
+      goal.completed ? "Goal marked as pending" : "Goal completed!",
     );
   };
 
   return (
     <div className="space-y-6">
+      <ConfirmDialog {...dialogProps} />
       <PageTitle
         title="Goals"
         description="Set preparation milestones, manage deadlines and stay consistent."
@@ -332,9 +336,7 @@ function Goals() {
                     onClick={() => handleToggle(goal.id)}
                     className="w-full"
                   >
-                    {goal.completed
-                      ? "Mark as Pending"
-                      : "Mark as Completed"}
+                    {goal.completed ? "Mark as Pending" : "Mark as Completed"}
                   </Button>
                 </div>
               </article>

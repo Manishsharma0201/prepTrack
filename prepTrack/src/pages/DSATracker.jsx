@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -11,18 +10,15 @@ import {
   SearchX,
 } from "lucide-react";
 
-import {
-  deleteQuestion,
-  updateQuestionStatus,
-} from "../features/dsa/dsaSlice";
+import { deleteQuestion, updateQuestionStatus } from "../features/dsa/dsaSlice";
 
-import {
-  selectQuestions,
-  selectDSAStats,
-} from "../features/dsa/dsaSelectors";
+import { selectQuestions, selectDSAStats } from "../features/dsa/dsaSelectors";
 
 import QuestionForm from "../features/dsa/QuestionForm";
 
+import { toast } from "sonner";
+import ConfirmDialog from "../components/common/ConfirmDialog";
+import useConfirm from "../hooks/useConfirm";
 import PageTitle from "../components/common/PageTitle";
 import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
@@ -38,6 +34,8 @@ const difficulties = ["Easy", "Medium", "Hard"];
 function DSATracker() {
   const dispatch = useDispatch();
 
+  const { confirm, dialogProps } = useConfirm();
+
   const questions = useSelector(selectQuestions);
   const stats = useSelector(selectDSAStats);
 
@@ -49,9 +47,9 @@ function DSATracker() {
   const [difficultyFilter, setDifficultyFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const topics = [...new Set(
-    questions.map((question) => question.topic).filter(Boolean)
-  )].sort();
+  const topics = [
+    ...new Set(questions.map((question) => question.topic).filter(Boolean)),
+  ].sort();
 
   const filteredQuestions = questions.filter((question) => {
     const search = searchTerm.trim().toLowerCase();
@@ -60,9 +58,7 @@ function DSATracker() {
       question.title,
       question.topic,
       question.platform,
-    ].some((value) =>
-      (value ?? "").toLowerCase().includes(search)
-    );
+    ].some((value) => (value ?? "").toLowerCase().includes(search));
 
     return (
       matchesSearch &&
@@ -96,9 +92,15 @@ function DSATracker() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Delete this question?")) {
-      dispatch(deleteQuestion(id));
-    }
+    confirm({
+      title: "Delete Question?",
+      description:
+        "This question and its preparation progress will be permanently deleted.",
+      onConfirm: () => {
+        dispatch(deleteQuestion(id));
+        toast.success("Question deleted successfully");
+      },
+    });
   };
 
   const handleStatusChange = (question, status) => {
@@ -109,16 +111,20 @@ function DSATracker() {
         id: question.id,
         status,
         completedAt:
-          status === "Solved"
-            ? question.completedAt ?? timestamp
-            : null,
+          status === "Solved" ? (question.completedAt ?? timestamp) : null,
         updatedAt: timestamp,
-      })
+      }),
+    );
+    toast.success(
+      status === "Solved"
+        ? "Question marked as solved!"
+        : "Question status updated",
     );
   };
 
   return (
     <div className="space-y-6">
+      <ConfirmDialog {...dialogProps} />
       <PageTitle
         title="DSA Tracker"
         description="Organize problems and track your problem-solving progress."
@@ -277,9 +283,7 @@ function DSATracker() {
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <StatusBadge
-                  status={question.difficulty || "Unspecified"}
-                />
+                <StatusBadge status={question.difficulty || "Unspecified"} />
 
                 {question.problemUrl && (
                   <a

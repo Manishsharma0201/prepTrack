@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useDispatch, useStore } from "react-redux";
 import { Download, Trash2, Database, AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
 
 import { resetPreparationData } from "../../app/store";
 import { exportPreparationData } from "../../utils/exportUtils";
@@ -15,8 +16,14 @@ function DataManagement() {
   const [confirmationText, setConfirmationText] = useState("");
 
   const handleExport = () => {
+  try {
     exportPreparationData(store.getState());
-  };
+    toast.success("Data export started");
+  } catch (error) {
+    console.error(error);
+    toast.error("Unable to export preparation data");
+  }
+};
 
   const handleCancel = () => {
     setShowConfirmation(false);
@@ -24,11 +31,13 @@ function DataManagement() {
   };
 
   const handleReset = () => {
-    if (confirmationText !== "RESET") return;
+  if (confirmationText !== "RESET") return;
 
-    dispatch(resetPreparationData());
-    handleCancel();
-  };
+  dispatch(resetPreparationData());
+  handleCancel();
+
+  toast.success("Preparation records cleared");
+};
 
   return (
     <section className="panel space-y-6">

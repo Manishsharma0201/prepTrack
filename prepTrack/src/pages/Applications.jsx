@@ -26,6 +26,9 @@ import ApplicationForm, {
   APPLICATION_STATUSES,
 } from "../features/applications/ApplicationForm";
 
+import { toast } from "sonner";
+import ConfirmDialog from "../components/common/ConfirmDialog";
+import useConfirm from "../hooks/useConfirm";
 import PageTitle from "../components/common/PageTitle";
 import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
@@ -38,6 +41,8 @@ import { formatDate } from "../utils/dateUtils";
 
 function Applications() {
   const dispatch = useDispatch();
+
+  const { confirm, dialogProps } = useConfirm();
 
   const applications = useSelector(selectApplications);
   const stats = useSelector(selectApplicationStats);
@@ -92,10 +97,15 @@ function Applications() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Delete this application?")) {
+  confirm({
+    title: "Delete Application?",
+    description: "This application and its recruitment details will be permanently deleted.",
+    onConfirm: () => {
       dispatch(deleteApplication(id));
-    }
-  };
+      toast.success("Application deleted successfully");
+    },
+  });
+};
 
   const handleStatusChange = (id, status) => {
     dispatch(
@@ -105,10 +115,13 @@ function Applications() {
         updatedAt: new Date().toISOString(),
       })
     );
+    toast.success(`Application marked as ${status}`);
   };
 
   return (
+    
     <div className="space-y-6">
+      <ConfirmDialog {...dialogProps} />
       <PageTitle
         title="Applications"
         description="Manage your job applications and track your recruitment progress."

@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Toaster } from "sonner";
 
 import MainLayout from "./components/layout/MainLayout";
 
@@ -12,6 +13,7 @@ import Settings from "./pages/Settings";
 function App() {
   return (
     <BrowserRouter>
+      <Toaster position="bottom-right" richColors closeButton duration={3000} />
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />

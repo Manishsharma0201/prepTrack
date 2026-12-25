@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { addResource, updateResource } from "./learningSlice";
 import Button from "../../components/common/Button";
@@ -86,7 +87,7 @@ function ResourceForm({ resource = null, onClose }) {
         ? updateResource(resourceData)
         : addResource(resourceData)
     );
-
+    toast.success(isEditing ? "Resource updated" : "Resource added");
     onClose();
   };
 

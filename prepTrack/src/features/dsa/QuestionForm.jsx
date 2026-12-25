@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { addQuestion, updateQuestion } from "./dsaSlice";
 import Button from "../../components/common/Button";
@@ -79,7 +80,7 @@ function QuestionForm({ question = null, onClose }) {
         ? updateQuestion(questionData)
         : addQuestion(questionData)
     );
-
+    toast.success(isEditing ? "Question updated" : "Question added");
     onClose();
   };
 

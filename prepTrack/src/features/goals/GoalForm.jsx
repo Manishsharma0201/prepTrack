@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
+import { toast } from "sonner";
 
 import { addGoal, updateGoal } from "./goalsSlice";
 import Button from "../../components/common/Button";
@@ -59,7 +60,7 @@ function GoalForm({ goal = null, onClose }) {
         ? updateGoal(goalData)
         : addGoal(goalData)
     );
-
+    toast.success(isEditing ? "Goal updated" : "Goal added");
     onClose();
   };
 
