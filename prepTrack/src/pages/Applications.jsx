@@ -22,9 +22,9 @@ import {
   selectApplicationStats,
 } from "../features/applications/applicationSelectors";
 
-import ApplicationForm, {
-  APPLICATION_STATUSES,
-} from "../features/applications/ApplicationForm";
+import ApplicationForm from "../features/applications/ApplicationForm";
+
+import { APPLICATION_STATUSES } from "../features/applications/applicationConstants";
 
 import { toast } from "sonner";
 import ConfirmDialog from "../components/common/ConfirmDialog";

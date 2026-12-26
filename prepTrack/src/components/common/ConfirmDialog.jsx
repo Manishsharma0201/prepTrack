@@ -1,5 +1,4 @@
-
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useId } from "react";
 import { AlertTriangle } from "lucide-react";
 import Button from "./Button";
 
@@ -12,6 +11,9 @@ function ConfirmDialog({
   onCancel,
 }) {
   const dialogRef = useRef(null);
+
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -26,8 +28,8 @@ function ConfirmDialog({
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="confirm-dialog-title"
-      aria-describedby="confirm-dialog-description"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onCancel={(e) => {
         e.preventDefault();
         onCancel();
@@ -37,7 +39,7 @@ function ConfirmDialog({
           onCancel();
         }
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md
+      className="m-auto w-[calc(100%_-_2rem)] max-w-md
         rounded-2xl border border-line bg-surface text-heading
         p-0 shadow-xl backdrop:bg-black/50"
     >
@@ -47,27 +49,17 @@ function ConfirmDialog({
         </div>
 
         <div>
-          <h2
-            id="confirm-dialog-title"
-            className="text-lg font-semibold"
-          >
+          <h2 id={titleId} className="text-lg font-semibold">
             {title}
           </h2>
 
-          <p
-            id="confirm-dialog-description"
-            className="text-sm text-muted mt-2"
-          >
+          <p id={descriptionId} className="text-sm text-muted mt-2">
             {description}
           </p>
         </div>
 
         <div className="flex justify-end gap-3">
-          <Button
-            variant="secondary"
-            onClick={onCancel}
-            autoFocus
-          >
+          <Button variant="secondary" onClick={onCancel} autoFocus>
             Cancel
           </Button>
 

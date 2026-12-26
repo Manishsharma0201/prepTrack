@@ -11,6 +11,8 @@ import applicationsReducer from "../features/applications/applicationsSlice";
 import goalsReducer from "../features/goals/goalsSlice";
 import profileReducer from "../features/profile/profileSlice";
 
+import { toast } from "sonner";
+
 import {
   loadState,
   saveState,
@@ -57,8 +59,27 @@ const store = configureStore({
   preloadedState: loadState(),
 });
 
+let storageFailed = false;
+
 store.subscribe(() => {
-  saveState(store.getState());
+  const saved = saveState(store.getState());
+
+  if (!saved && !storageFailed) {
+    toast.error(
+      "Unable to save changes locally. Export your data to avoid losing it.",
+      {
+        id: "storage-error",
+        duration: Infinity,
+      }
+    );
+  }
+
+  if (saved && storageFailed) {
+    toast.dismiss("storage-error");
+    toast.success("Local storage is working again.");
+  }
+
+  storageFailed = !saved;
 });
 
 export default store;

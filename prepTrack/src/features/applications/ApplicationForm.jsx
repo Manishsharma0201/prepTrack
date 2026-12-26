@@ -1,25 +1,14 @@
-
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  addApplication,
-  updateApplication,
-} from "./applicationsSlice";
+import { addApplication, updateApplication } from "./applicationsSlice";
+import { APPLICATION_STATUSES } from "./applicationConstants";
 
 import Button from "../../components/common/Button";
 import { getTodayDate } from "../../utils/dateUtils";
-
-export const APPLICATION_STATUSES = [
-  "Applied",
-  "Assessment",
-  "Interview",
-  "Selected",
-  "Rejected",
-  "Withdrawn",
-];
+import { isValidOptionalUrl } from "../../utils/trackerUtils";
 
 function ApplicationForm({ application = null, onClose }) {
   const dispatch = useDispatch();
@@ -51,10 +40,7 @@ function ApplicationForm({ application = null, onClose }) {
     e.preventDefault();
 
     const data = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [
-        key,
-        value.trim(),
-      ])
+      Object.entries(formData).map(([key, value]) => [key, value.trim()]),
     );
 
     if (!data.company || !data.role || !data.applicationDate) {
@@ -62,17 +48,9 @@ function ApplicationForm({ application = null, onClose }) {
       return;
     }
 
-    if (data.jobUrl) {
-      try {
-        const url = new URL(data.jobUrl);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid protocol");
-        }
-      } catch {
-        setError("Enter a valid HTTP or HTTPS job URL.");
-        return;
-      }
+    if (!isValidOptionalUrl(data.jobUrl)) {
+      setError("Enter a valid HTTP or HTTPS problem URL.");
+      return;
     }
 
     const timestamp = new Date().toISOString();
@@ -87,7 +65,7 @@ function ApplicationForm({ application = null, onClose }) {
     dispatch(
       isEditing
         ? updateApplication(applicationData)
-        : addApplication(applicationData)
+        : addApplication(applicationData),
     );
     toast.success(isEditing ? "Application updated" : "Application added");
     onClose();

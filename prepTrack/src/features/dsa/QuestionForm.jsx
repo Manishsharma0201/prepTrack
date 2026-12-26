@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
@@ -6,6 +5,7 @@ import { toast } from "sonner";
 
 import { addQuestion, updateQuestion } from "./dsaSlice";
 import Button from "../../components/common/Button";
+import { isValidOptionalUrl } from "../../utils/trackerUtils";
 
 function QuestionForm({ question = null, onClose }) {
   const dispatch = useDispatch();
@@ -38,10 +38,7 @@ function QuestionForm({ question = null, onClose }) {
     e.preventDefault();
 
     const data = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [
-        key,
-        value.trim(),
-      ])
+      Object.entries(formData).map(([key, value]) => [key, value.trim()]),
     );
 
     if (!data.title || !data.topic) {
@@ -49,17 +46,9 @@ function QuestionForm({ question = null, onClose }) {
       return;
     }
 
-    if (data.problemUrl) {
-      try {
-        const url = new URL(data.problemUrl);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid protocol");
-        }
-      } catch {
-        setError("Enter a valid HTTP or HTTPS problem URL.");
-        return;
-      }
+    if (!isValidOptionalUrl(data.problemUrl)) {
+      setError("Enter a valid HTTP or HTTPS problem URL.");
+      return;
     }
 
     const timestamp = new Date().toISOString();
@@ -70,15 +59,11 @@ function QuestionForm({ question = null, onClose }) {
       createdAt: question?.createdAt ?? timestamp,
       updatedAt: timestamp,
       completedAt:
-        data.status === "Solved"
-          ? question?.completedAt ?? timestamp
-          : null,
+        data.status === "Solved" ? (question?.completedAt ?? timestamp) : null,
     };
 
     dispatch(
-      isEditing
-        ? updateQuestion(questionData)
-        : addQuestion(questionData)
+      isEditing ? updateQuestion(questionData) : addQuestion(questionData),
     );
     toast.success(isEditing ? "Question updated" : "Question added");
     onClose();

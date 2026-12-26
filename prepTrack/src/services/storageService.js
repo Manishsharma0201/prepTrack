@@ -69,8 +69,14 @@ export const saveState = (state) => {
       profile: state.profile,
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(persistentState));
+    localStorage.setItem(
+      "preptrack_state",
+      JSON.stringify(persistentState)
+    );
+
+    return true;
   } catch (error) {
-    console.error("Failed to save state:", error);
+    console.error("Failed to save preparation data:", error);
+    return false;
   }
 };

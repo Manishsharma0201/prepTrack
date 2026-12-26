@@ -38,8 +38,12 @@ function Sidebar({ isOpen, onClose }) {
     bg-surface border-r border-line
     flex flex-col
     transition-transform duration-300 ease-in-out
-    lg:translate-x-0
-    ${isOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full"}
+    lg:translate-x-0 lg:visible
+    ${
+      isOpen
+        ? "max-lg:visible max-lg:translate-x-0"
+        : "max-lg:invisible max-lg:-translate-x-full"
+    }
   `}
       >
         {/* Branding */}

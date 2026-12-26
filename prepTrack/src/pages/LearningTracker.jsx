@@ -21,6 +21,8 @@ import {
   selectLearningStats,
 } from "../features/learning/learningSelectors";
 
+import { getLearningStatus } from "../utils/trackerUtils";
+
 import { toast } from "sonner";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import useConfirm from "../hooks/useConfirm";
@@ -35,12 +37,6 @@ import CardActions from "../components/common/CardActions";
 import StatCard from "../components/dashboard/StatCard";
 
 const statuses = ["Not Started", "In Progress", "Completed"];
-
-const getStatus = (progress) => {
-  if (progress === 100) return "Completed";
-  if (progress === 0) return "Not Started";
-  return "In Progress";
-};
 
 function LearningTracker() {
   const dispatch = useDispatch();
@@ -76,7 +72,7 @@ function LearningTracker() {
       (categoryFilter === "All" ||
         resource.category === categoryFilter) &&
       (statusFilter === "All" ||
-        getStatus(resource.progress) === statusFilter)
+        getLearningStatus(resource.progress) === statusFilter)
     );
   });
 
@@ -298,7 +294,7 @@ function LearningTracker() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <StatusBadge status={getStatus(resource.progress)} />
+                <StatusBadge status={getLearningStatus(resource.progress)} />
 
                 {resource.resourceUrl && (
                   <a

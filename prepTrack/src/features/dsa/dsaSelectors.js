@@ -30,16 +30,27 @@ export const selectDSAStats = createSelector(
 
 export const selectDSADifficultyStats = createSelector(
   [selectQuestions],
-  (questions) =>
-    ["Easy", "Medium", "Hard"].map((difficulty) => ({
-      difficulty,
-      total: questions.filter(
-        (q) => q.difficulty === difficulty
-      ).length,
-      solved: questions.filter(
-        (q) =>
-          q.difficulty === difficulty &&
-          q.status === "Solved"
-      ).length,
-    }))
+  (questions) => {
+    const difficulties = [
+      "Easy",
+      "Medium",
+      "Hard",
+      "Unspecified",
+    ];
+
+    return difficulties.map((difficulty) => {
+      const matching = questions.filter(
+        (question) =>
+          (question.difficulty || "Unspecified") === difficulty
+      );
+
+      return {
+        difficulty,
+        total: matching.length,
+        solved: matching.filter(
+          (question) => question.status === "Solved"
+        ).length,
+      };
+    });
+  }
 );

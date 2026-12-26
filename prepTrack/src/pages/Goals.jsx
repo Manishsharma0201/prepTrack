@@ -18,6 +18,8 @@ import { selectGoals, selectGoalStats } from "../features/goals/goalSelectors";
 
 import { getTodayDate, formatDate, getDaysRemaining } from "../utils/dateUtils";
 
+import {getGoalStatus} from "../utils/trackerUtils";
+
 import { toast } from "sonner";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import useConfirm from "../hooks/useConfirm";
@@ -33,12 +35,6 @@ import StatCard from "../components/dashboard/StatCard";
 
 const priorities = ["Low", "Medium", "High"];
 const statuses = ["Pending", "Completed", "Overdue"];
-
-const getGoalStatus = (goal, today) => {
-  if (goal.completed) return "Completed";
-  if (goal.targetDate < today) return "Overdue";
-  return "Pending";
-};
 
 function Goals() {
   const dispatch = useDispatch();

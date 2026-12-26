@@ -1,10 +1,10 @@
-
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { X, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { addResource, updateResource } from "./learningSlice";
+import { isValidOptionalUrl } from "../../utils/trackerUtils";
 import Button from "../../components/common/Button";
 
 function ResourceForm({ resource = null, onClose }) {
@@ -36,10 +36,7 @@ function ResourceForm({ resource = null, onClose }) {
     e.preventDefault();
 
     const data = Object.fromEntries(
-      Object.entries(formData).map(([key, value]) => [
-        key,
-        value.trim(),
-      ])
+      Object.entries(formData).map(([key, value]) => [key, value.trim()]),
     );
 
     if (!data.title || !data.category) {
@@ -59,17 +56,9 @@ function ResourceForm({ resource = null, onClose }) {
       return;
     }
 
-    if (data.resourceUrl) {
-      try {
-        const url = new URL(data.resourceUrl);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid protocol");
-        }
-      } catch {
-        setError("Enter a valid HTTP or HTTPS resource URL.");
-        return;
-      }
+    if (!isValidOptionalUrl(data.resourceUrl)) {
+      setError("Enter a valid HTTP or HTTPS problem URL.");
+      return;
     }
 
     const timestamp = new Date().toISOString();
@@ -83,9 +72,7 @@ function ResourceForm({ resource = null, onClose }) {
     };
 
     dispatch(
-      isEditing
-        ? updateResource(resourceData)
-        : addResource(resourceData)
+      isEditing ? updateResource(resourceData) : addResource(resourceData),
     );
     toast.success(isEditing ? "Resource updated" : "Resource added");
     onClose();
