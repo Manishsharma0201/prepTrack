@@ -20,6 +20,10 @@ export const resetPreparationData = createAction(
   "app/resetPreparationData"
 );
 
+export const importPreparationData = createAction(
+  "app/importPreparationData"
+);
+
 const appReducer = combineReducers({
   dsa: dsaReducer,
   learning: learningReducer,
@@ -31,6 +35,16 @@ const appReducer = combineReducers({
 const rootReducer = (state, action) => {
   if (resetPreparationData.match(action)) {
     state = {
+      profile: state?.profile,
+    };
+  }
+
+  if (importPreparationData.match(action)) {
+    state = {
+      dsa: action.payload.dsa,
+      learning: action.payload.learning,
+      applications: action.payload.applications,
+      goals: action.payload.goals,
       profile: state?.profile,
     };
   }

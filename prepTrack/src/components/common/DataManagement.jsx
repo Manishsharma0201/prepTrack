@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { resetPreparationData } from "../../app/store";
 import { exportPreparationData } from "../../utils/exportUtils";
+import ImportBackup from "./ImportBackup";
 import Button from "./Button";
 
 function DataManagement() {
@@ -87,6 +88,8 @@ function DataManagement() {
           Export Data
         </Button>
       </div>
+
+      <ImportBackup />
 
       <div className="border border-danger/30 rounded-xl p-4 space-y-4">
         <div className="flex items-center gap-2 text-danger">
